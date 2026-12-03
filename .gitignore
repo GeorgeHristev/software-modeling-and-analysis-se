@@ -331,3 +331,13 @@ ASALocalRun/
 
 # raw documents
 raw-documents/
+# Environment files (secrets) — keep only the templates
+.env
+.env.*
+!.env.example
+
+# Local PostgreSQL data (Docker bind mount)
+course-work/Implementations/pgdata/
+
+# Windows "downloaded from internet" metadata copied into WSL
+*:Zone.Identifier
