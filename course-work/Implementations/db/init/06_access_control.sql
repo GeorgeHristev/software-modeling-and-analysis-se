@@ -234,9 +234,9 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE
     ON accounts, account_state_history, transactions, transaction_matches
     FROM app_service;
 
--- The application registers and edits users, but cannot make anyone the market maker
--- or change the id / registration time.
-REVOKE INSERT, UPDATE ON users FROM app_service;
+-- The application registers and edits users, but cannot make anyone the market maker,
+-- change the id / registration time, or delete a user (deactivate, never delete).
+REVOKE INSERT, UPDATE, DELETE ON users FROM app_service;
 GRANT INSERT (first_name, surname, email, phone, password_hash, id_document_number,
               street, city, postcode, id_verification_state_id, phone_verification_state_id)
     ON users TO app_service;
