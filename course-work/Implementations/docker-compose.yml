@@ -10,6 +10,7 @@ services:
       # Passwords for the login roles created by db/init/03_access_control.sql
       T212_SERVICE_PASSWORD: ${T212_SERVICE_PASSWORD:?set T212_SERVICE_PASSWORD in .env}
       T212_STAFF_PASSWORD: ${T212_STAFF_PASSWORD:?set T212_STAFF_PASSWORD in .env}
+      T212_COMPLIANCE_PASSWORD: ${T212_COMPLIANCE_PASSWORD:?set T212_COMPLIANCE_PASSWORD in .env}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
