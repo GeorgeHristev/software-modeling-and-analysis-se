@@ -60,7 +60,8 @@ use `./reset-db.sh`.
    `0888 123 456`, EUR), ~28 % UK (GBP), ~12 % Germany/Italy/Spain/Czechia (EUR), ~5 % US
    (USD). 12 sign up in September 2025, the rest spread over the period with growth
    towards the end. About 84 % VERIFIED, 8 % PENDING, 8 % REJECTED (recent sign-ups are
-   more often still PENDING). Some emails are typed in mixed case, some users have no phone.
+   more often still PENDING). Some emails are typed in mixed case; some users have no phone and a few signed up with a
+   phone number only (no email).
 4. **Account plan.** Verified users open a first account (75 % INVEST) 1–3 days after
    signing up, and maybe more types 5–150 days later (1–3 accounts each). 40 % of PENDING
    users open an INVEST account they cannot use yet. REJECTED users' accounts are closed
