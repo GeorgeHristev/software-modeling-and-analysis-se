@@ -965,6 +965,54 @@
         <mxCell id="wodDdAtWuPF6xpLyqOQh-109" edge="1" parent="1" source="wodDdAtWuPF6xpLyqOQh-87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=default;fontFamily=Helvetica;" target="wodDdAtWuPF6xpLyqOQh-91" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="cr-tbl" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Helvetica;" value="change_requests" vertex="1">
+          <mxGeometry height="342" width="270" x="655" y="-3" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-1" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=4;whiteSpace=nowrap;html=0;" value="PK     request_id : INT" vertex="1">
+          <mxGeometry height="26" width="270" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-2" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       target_table : NVARCHAR(63)" vertex="1">
+          <mxGeometry height="26" width="270" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-3" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       row_key : NVARCHAR(MAX)" vertex="1">
+          <mxGeometry height="26" width="270" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-4" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       operation : NVARCHAR(6)" vertex="1">
+          <mxGeometry height="26" width="270" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-5" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       new_values : NVARCHAR(MAX)" vertex="1">
+          <mxGeometry height="26" width="270" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-6" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       reason : NVARCHAR(255)" vertex="1">
+          <mxGeometry height="26" width="270" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-7" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       requested_by : NVARCHAR(63)" vertex="1">
+          <mxGeometry height="26" width="270" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-8" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       requested_at : DATETIME2" vertex="1">
+          <mxGeometry height="26" width="270" y="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-9" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       status : NVARCHAR(8)" vertex="1">
+          <mxGeometry height="26" width="270" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-10" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       reviewed_by : NVARCHAR(63)" vertex="1">
+          <mxGeometry height="26" width="270" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-11" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       reviewed_at : DATETIME2" vertex="1">
+          <mxGeometry height="26" width="270" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-row-12" parent="cr-tbl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;overflow=hidden;rotatable=0;fontFamily=Helvetica;fontSize=11;fontStyle=0;whiteSpace=nowrap;html=0;" value="       review_note : NVARCHAR(255)" vertex="1">
+          <mxGeometry height="26" width="270" y="316" as="geometry" />
+        </mxCell>
+        <mxCell id="cr-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;change_requests&lt;/b&gt;: admin approval queue for staff edits (ADR 0018).&lt;br&gt;No FKs: &lt;i&gt;target_table&lt;/i&gt; + &lt;i&gt;row_key&lt;/i&gt; point at any table.&lt;br&gt;row_key / new_values are JSON." vertex="1">
+          <mxGeometry height="70" width="270" x="655" y="359" as="geometry" />
+        </mxCell>
+        <mxCell id="users-contact-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;CHECK ck_users_contact&lt;/b&gt;: email IS NOT NULL OR phone IS NOT NULL&lt;br&gt;(email, phone or both). Users are created via &lt;i&gt;register_user&lt;/i&gt; (ADR 0020)." vertex="1">
+          <mxGeometry height="60" width="270" x="-765" y="-523" as="geometry" />
+        </mxCell>
+        <mxCell id="users-contact-note-link" edge="1" parent="1" source="users-contact-note" target="wodDdAtWuPF6xpLyqOQh-17" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#d6b656;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
