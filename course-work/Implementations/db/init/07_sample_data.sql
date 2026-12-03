@@ -637,7 +637,7 @@ BEGIN
             END IF;
 
             -- rare freeze (CFD: margin call)
-            IF random() < 0.00025 THEN
+            IF random() < 0.0007 THEN
                 CALL freeze_account(a.account_id,
                                     CASE WHEN a.account_type = 'CFD' AND random() < 0.6 THEN 'Margin call not met'
                                          ELSE pg_temp.pick(freeze_reasons) END,
