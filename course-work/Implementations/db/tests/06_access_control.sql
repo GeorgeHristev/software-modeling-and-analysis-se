@@ -40,8 +40,13 @@ SELECT tests.expect_error('service', 'cannot call internal procedures',
 SELECT tests.expect_error('service', 'cannot call the internal state-change procedure',
     $$CALL change_account_state(tests.id('sam_acc'), 'CLOSED', 'x')$$, 'permission denied for procedure change_account_state');
 SELECT tests.expect_ok   ('service', 'can read the derived values', $$SELECT get_available_balance(tests.id('sam_acc'))$$);
-SELECT tests.expect_ok   ('service', 'can register a user',
-    $$INSERT INTO users (first_name, surname, email, password_hash) VALUES ('New', 'User', 'new.user@tests.example.com', 'x')$$);
+SELECT tests.expect_ok   ('service', 'can register a user through register_user',
+    $$CALL register_user('New', 'User', 'new.user@tests.example.com', NULL, 'x')$$);
+SELECT tests.expect_error('service', 'cannot INSERT users directly (register_user only)',
+    $$INSERT INTO users (first_name, surname, email, password_hash) VALUES ('New', 'User', 'direct@tests.example.com', 'x')$$,
+    'permission denied for table users');
+SELECT tests.expect_error('service', 'register_user refuses a user without email and phone',
+    $$CALL register_user('No', 'Contact', NULL, NULL, 'x')$$, 'a user needs an email or a phone number (or both)');
 SELECT tests.expect_ok   ('service', 'can update a user''s details',
     $$UPDATE users SET city = 'Varna' WHERE user_id = tests.id('sam_user')$$);
 SELECT tests.expect_error('service', 'cannot make a user the market maker',

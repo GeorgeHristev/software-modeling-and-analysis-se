@@ -241,12 +241,10 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE
     ON accounts, account_state_history, transactions, transaction_matches
     FROM app_service;
 
--- The application registers and edits users, but cannot make anyone the market maker,
+-- The application registers users only through register_user (which requires an email
+-- or a phone, ADR 0020) and edits them, but cannot make anyone the market maker,
 -- change the id / registration time, or delete a user (deactivate, never delete).
 REVOKE INSERT, UPDATE, DELETE ON users FROM app_service;
-GRANT INSERT (first_name, surname, email, phone, password_hash, id_document_number,
-              street, city, postcode, id_verification_state_id, phone_verification_state_id)
-    ON users TO app_service;
 GRANT UPDATE (first_name, surname, email, phone, password_hash, id_document_number,
               street, city, postcode, id_verification_state_id, phone_verification_state_id)
     ON users TO app_service;
@@ -255,6 +253,7 @@ GRANT UPDATE (first_name, surname, email, phone, password_hash, id_document_numb
 -- are not.
 REVOKE EXECUTE ON FUNCTION lock_account(INTEGER) FROM PUBLIC;
 REVOKE EXECUTE ON PROCEDURE
+    register_user(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, TIMESTAMPTZ, INTEGER),
     create_account(INTEGER, VARCHAR, CHAR, TIMESTAMPTZ, INTEGER),
     change_account_state(INTEGER, VARCHAR, VARCHAR, TIMESTAMPTZ),
     close_account(INTEGER, VARCHAR, TIMESTAMPTZ),
@@ -273,6 +272,7 @@ REVOKE EXECUTE ON PROCEDURE
 -- change_account_state and end_order are internal: only close/freeze/unfreeze and
 -- cancel/reject are granted, so their extra checks cannot be skipped.
 GRANT EXECUTE ON PROCEDURE
+    register_user(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, TIMESTAMPTZ, INTEGER),
     create_account(INTEGER, VARCHAR, CHAR, TIMESTAMPTZ, INTEGER),
     close_account(INTEGER, VARCHAR, TIMESTAMPTZ),
     freeze_account(INTEGER, VARCHAR, TIMESTAMPTZ),
