@@ -54,6 +54,34 @@ SELECT tests.expect_error('service', 'cannot write change_requests directly',
 SELECT tests.expect_error('service', 'cannot approve change requests',
     $$CALL approve_change(1)$$, 'permission denied for procedure approve_change');
 
+-- ---------------------------------------------------------------- compliance officer
+
+SET SESSION AUTHORIZATION t212_compliance;
+
+SELECT tests.expect_ok   ('compliance', 'can read every table', $$SELECT count(*) FROM account_state_history$$);
+SELECT tests.expect_ok   ('compliance', 'can set a user''s ID verification',
+    $$UPDATE users SET id_verification_state_id = lookup_verification_state('REJECTED') WHERE user_id = tests.id('sam_user')$$);
+SELECT tests.expect_ok   ('compliance', 'can set a user''s phone verification',
+    $$UPDATE users SET phone_verification_state_id = lookup_verification_state('VERIFIED') WHERE user_id = tests.id('sam_user')$$);
+SELECT tests.expect_error('compliance', 'cannot change other user details',
+    $$UPDATE users SET city = 'Sofia' WHERE user_id = tests.id('sam_user')$$, 'permission denied for table users');
+SELECT tests.expect_ok   ('compliance', 'can freeze an account with a reason',
+    $$CALL freeze_account(tests.id('sam_acc'), 'AML review')$$);
+SELECT tests.expect_ok   ('compliance', 'can unfreeze it',
+    $$CALL unfreeze_account(tests.id('sam_acc'), 'Review completed')$$);
+SELECT tests.expect_error('compliance', 'cannot close accounts',
+    $$CALL close_account(tests.id('sam_acc'), 'x')$$, 'permission denied for procedure close_account');
+SELECT tests.expect_error('compliance', 'cannot trade or move money',
+    $$CALL deposit(tests.id('sam_acc'), 1)$$, 'permission denied for procedure deposit');
+SELECT tests.expect_error('compliance', 'cannot write account history directly',
+    $$INSERT INTO account_state_history (account_id, account_state_id) VALUES (tests.id('sam_acc'), lookup_account_state('FROZEN'))$$,
+    'permission denied for table account_state_history');
+SELECT tests.expect_error('compliance', 'cannot approve change requests',
+    $$CALL approve_change(1)$$, 'permission denied for procedure approve_change');
+
+RESET SESSION AUTHORIZATION;
+UPDATE users SET id_verification_state_id = lookup_verification_state('VERIFIED') WHERE user_id = tests.id('sam_user');
+
 -- ---------------------------------------------------------------- staff (read only)
 
 SET SESSION AUTHORIZATION t212_staff;
@@ -63,6 +91,8 @@ SELECT tests.expect_ok   ('staff', 'can read the derived values', $$SELECT get_b
 SELECT tests.expect_error('staff', 'cannot UPDATE',            $$UPDATE accounts SET currency = 'GBP' WHERE account_id = tests.id('sam_acc')$$, 'permission denied%');
 SELECT tests.expect_error('staff', 'cannot DELETE',            $$DELETE FROM candles WHERE asset_id = tests.id('asset_a')$$, 'permission denied%');
 SELECT tests.expect_error('staff', 'cannot INSERT',            $$INSERT INTO investment_assets (name, asset_type_id) VALUES ('X', 1)$$, 'permission denied%');
+SELECT tests.expect_error('staff', 'cannot freeze accounts (compliance can)',
+    $$CALL freeze_account(tests.id('sam_acc'), 'x')$$, 'permission denied for procedure freeze_account');
 SELECT tests.expect_error('staff', 'cannot call the trading procedures',
     $$CALL deposit(tests.id('sam_acc'), 1)$$, 'permission denied for procedure deposit');
 SELECT tests.expect_error('staff', 'cannot write change_requests directly',

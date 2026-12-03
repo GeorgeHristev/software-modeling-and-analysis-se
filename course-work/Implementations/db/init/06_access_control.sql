@@ -7,6 +7,8 @@
 --                         SECURITY DEFINER procedures in 05_procedures.sql (ADR 0012).
 --   staff   (app_staff)   read only; every INSERT / UPDATE / DELETE goes through
 --                         change_requests and runs only after an admin approves it.
+--   compliance (app_compliance) reads everything, sets users' ID / phone verification
+--                         state, freezes and unfreezes accounts (ADR 0019).
 
 -- =====================================================================
 -- Roles
@@ -16,9 +18,10 @@
 -- when missing. Passwords come from .env (passed into the container by docker-compose).
 \getenv service_password T212_SERVICE_PASSWORD
 \getenv staff_password   T212_STAFF_PASSWORD
+\getenv compliance_password T212_COMPLIANCE_PASSWORD
 
 SELECT format('CREATE ROLE %I NOLOGIN', name)
-FROM unnest(ARRAY['app_admin', 'app_service', 'app_staff']) AS name
+FROM unnest(ARRAY['app_admin', 'app_service', 'app_staff', 'app_compliance']) AS name
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = name)
 \gexec
 
@@ -28,6 +31,10 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 't212_service')
 
 SELECT format('CREATE ROLE t212_staff LOGIN PASSWORD %L IN ROLE app_staff', :'staff_password')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 't212_staff')
+\gexec
+
+SELECT format('CREATE ROLE t212_compliance LOGIN PASSWORD %L IN ROLE app_compliance', :'compliance_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 't212_compliance')
 \gexec
 
 -- The user that runs these scripts (POSTGRES_USER) is the admin.
@@ -195,7 +202,7 @@ $$;
 -- Privileges
 -- =====================================================================
 
-GRANT USAGE ON SCHEMA public TO app_admin, app_service, app_staff;
+GRANT USAGE ON SCHEMA public TO app_admin, app_service, app_staff, app_compliance;
 
 GRANT ALL ON ALL TABLES    IN SCHEMA public TO app_admin;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO app_admin;
@@ -204,12 +211,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_servi
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_service;
 REVOKE INSERT, UPDATE, DELETE ON change_requests FROM app_service;
 
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO app_staff;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO app_staff, app_compliance;
 
 -- Tables created later (e.g. by future scripts) get the same rights.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO app_admin;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_service;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO app_staff;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO app_staff, app_compliance;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO app_admin;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app_service;
 
@@ -219,7 +226,7 @@ REVOKE EXECUTE ON PROCEDURE request_change(VARCHAR, JSONB, VARCHAR, JSONB, VARCH
                             reject_change(INTEGER, VARCHAR)
     FROM PUBLIC;
 GRANT EXECUTE ON PROCEDURE request_change(VARCHAR, JSONB, VARCHAR, JSONB, VARCHAR)
-    TO app_admin, app_service, app_staff;
+    TO app_admin, app_service, app_staff, app_compliance;
 GRANT EXECUTE ON PROCEDURE approve_change(INTEGER, VARCHAR),
                            reject_change(INTEGER, VARCHAR)
     TO app_admin;
@@ -278,3 +285,17 @@ GRANT EXECUTE ON PROCEDURE
     record_match(INTEGER, INTEGER, DECIMAL, DECIMAL, TIMESTAMPTZ, INTEGER),
     build_candles(INTEGER, INTEGER, TIMESTAMPTZ, TIMESTAMPTZ, INTEGER)
     TO app_admin, app_service;
+
+-- =====================================================================
+-- Compliance officers (ADR 0019)
+-- =====================================================================
+
+-- Check identity documents and phone numbers: only the two verification columns.
+GRANT UPDATE (id_verification_state_id, phone_verification_state_id) ON users TO app_compliance;
+
+-- Freeze and unfreeze accounts with a reason. Closing, trading and money stay with the
+-- application; anything else goes through request_change like staff.
+GRANT EXECUTE ON PROCEDURE
+    freeze_account(INTEGER, VARCHAR, TIMESTAMPTZ),
+    unfreeze_account(INTEGER, VARCHAR, TIMESTAMPTZ)
+    TO app_compliance;
