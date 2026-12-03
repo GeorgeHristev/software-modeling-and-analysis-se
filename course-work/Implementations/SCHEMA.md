@@ -22,7 +22,7 @@ seeded is described in `SEEDING.md`; installation and running are in `README.md`
 | `db/tests/0*.sql` | Tests per area; `db/tests/lib/` holds the shared prelude, fixture and report |
 | `reset-db.sh` | Rebuilds the database from `db/init/` (deletes all data) |
 | `test-db.sh` | Runs `db/tests/` and the concurrency test from the host |
-| `docs/adr/` | Architecture decision records (ADR 0001–0017) |
+| `docs/adr/` | Architecture decision records (ADR 0001–0019) |
 | `SEEDING.md` | How the sample data is generated and what it contains |
 
 ## Type mapping
@@ -67,7 +67,7 @@ Lookup helpers (`01_schema.sql`, STABLE, case-insensitive): `lookup_verification
 | user_id | INTEGER identity | PK |
 | first_name | VARCHAR(50) | NOT NULL |
 | surname | VARCHAR(50) | NOT NULL |
-| email | VARCHAR(255) | NOT NULL, UNIQUE, CHECK `LIKE '_%@_%'`, lower-cased by trigger |
+| email | VARCHAR(255) | UNIQUE (NULL allowed), CHECK `LIKE '_%@_%'`, lower-cased by trigger (blank → NULL) |
 | phone | VARCHAR(20) | UNIQUE (NULL allowed), normalised to E.164 by trigger, CHECK `^\+[1-9][0-9]{7,14}$` |
 | password_hash | VARCHAR(255) | NOT NULL |
 | id_document_number | VARCHAR(50) | |
@@ -78,6 +78,9 @@ Lookup helpers (`01_schema.sql`, STABLE, case-insensitive): `lookup_verification
 | phone_verification_state_id | INTEGER | NOT NULL, DEFAULT PENDING (as above), FK → verification_states |
 | registered_at | TIMESTAMPTZ | NOT NULL, DEFAULT clock_timestamp() — **new** (new users per month) |
 | is_market_maker | BOOLEAN | NOT NULL, DEFAULT false — **new** ([ADR 0016](docs/adr/0016-market-maker.md)) |
+
+Table CHECK `ck_users_contact`: `email IS NOT NULL OR phone IS NOT NULL` — a user signs up
+with an email, a phone number or both.
 
 ### accounts
 
@@ -183,7 +186,10 @@ Table CHECK `ck_candles_ohlc`: `low_price <= LEAST(open_price, close_price)` and
 ### change_requests
 
 Writes that a staff user wants to make, waiting for an admin (see
-[Access control](#access-control)). Defined in `06_access_control.sql`.
+[Access control](#access-control) and [ADR 0018](docs/adr/0018-staff-change-requests.md)).
+Defined in `06_access_control.sql`. It is an administrative approval queue and audit trail,
+not part of the trading domain: it names its target table in a text column instead of a
+foreign key, has no relationships, and is therefore **not drawn on the diagrams**.
 
 | Column | Type | Constraints |
 |---|---|---|
@@ -246,7 +252,7 @@ triggers fire in name order, hence the `1_`/`2_` prefixes.
 
 | # | Trigger | Table / timing | Rule | Error (example) |
 |---|---|---|---|---|
-| | `trg_users_normalize_email` | users BEFORE INSERT / UPDATE OF email | Stores `lower(btrim(email))`, so UNIQUE ignores case and spaces | — |
+| | `trg_users_normalize_email` | users BEFORE INSERT / UPDATE OF email | Stores `lower(btrim(email))`, so UNIQUE ignores case and spaces; blank → NULL | — |
 | | `trg_users_normalize_phone` | users BEFORE INSERT / UPDATE OF phone | Removes spaces and `( ) . -`; `00` → `+`; single leading `0` → `+359`; blank → NULL | — |
 | T1 | `trg_accounts_one_active_per_type` | accounts BEFORE INSERT | One account per user and type whose current state is not CLOSED (FROZEN counts) | `user 7 already has an open CFD account (account 12); close it before opening another` |
 | T2 | `trg_accounts_lock_owner` | accounts BEFORE UPDATE | `user_id` and `account_type_id` cannot change | `account 12: the owner (user_id) cannot be changed` |
@@ -289,8 +295,8 @@ pass a variable for it, e.g. `CALL deposit(acc, 100, NULL, v)`).
 |---|---|---|
 | `create_account(user_id, account_type, currency, p_at, INOUT account_id)` | admin, service | Locks the user, inserts the account and its first ACTIVE history row ("Account opened") in one transaction. T1 checks it |
 | `close_account(account_id, reason, p_at)` | admin, service | CLOSED history row; T3/T4 check it |
-| `freeze_account(account_id, reason, p_at)` | admin, service | ACTIVE → FROZEN |
-| `unfreeze_account(account_id, reason DEFAULT 'Unfrozen', p_at)` | admin, service | FROZEN → ACTIVE |
+| `freeze_account(account_id, reason, p_at)` | admin, service, compliance | ACTIVE → FROZEN |
+| `unfreeze_account(account_id, reason DEFAULT 'Unfrozen', p_at)` | admin, service, compliance | FROZEN → ACTIVE |
 | `place_order(account_id, asset_id, side, quantity, limit_price, p_at, INOUT transaction_id)` | admin, service | Locks the account (`FOR UPDATE`), inserts a PENDING BUY/SELL; T5 checks it |
 | `deposit(account_id, amount, p_at, INOUT transaction_id)` | admin, service | Locks the account, inserts a FILLED DEPOSIT |
 | `withdraw(account_id, amount, p_at, INOUT transaction_id)` | admin, service | Locks the account, inserts a FILLED WITHDRAW; T5 checks the balance |
@@ -299,7 +305,7 @@ pass a variable for it, e.g. `CALL deposit(acc, 100, NULL, v)`).
 | `record_match(buy_id, sell_id, quantity, price, p_at, INOUT match_id)` | admin, service | Locks both orders (lower id first), inserts the fill; T6 validates, T7 updates states. Simulates the matching service |
 | `build_candles(asset_id, interval_id, from, to, INOUT candles)` | admin, service | OHLC + volume from fills for one asset (NULL = all) and interval, for every bucket starting in [bucket(from), to). Whole buckets only, upsert, no candle without fills; returns the number written |
 | `change_account_state(...)`, `end_order(...)` | (internal) | Shared by the procedures above; not granted |
-| `request_change(table, row_key, operation, new_values, reason)` | admin, service, staff | Files a change request (see below) |
+| `request_change(table, row_key, operation, new_values, reason)` | admin, service, staff, compliance | Files a change request (see below) |
 | `approve_change(request_id, note)` | admin | Runs the requested change with the admin's rights; triggers still apply |
 | `reject_change(request_id, note)` | admin | Marks a pending request rejected |
 
@@ -335,26 +341,29 @@ CALL approve_change(4, 'Checked');
 | `app_admin` | no | — | Group: full rights, approves change requests |
 | `app_service` | no | — | Group: **the application role**; writes money and state through procedures only |
 | `app_staff` | no | — | Group: employees; read only, writes need approval |
+| `app_compliance` | no | — | Group: compliance officers; read, set verification states, freeze / unfreeze ([ADR 0019](docs/adr/0019-compliance-role.md)) |
 | `$POSTGRES_USER` (default `trading212`) | yes | `app_admin` | The admin (also the database superuser; owns the SECURITY DEFINER procedures) |
 | `t212_service` | yes | `app_service` | Service login, password `T212_SERVICE_PASSWORD` |
 | `t212_staff` | yes | `app_staff` | Staff login, password `T212_STAFF_PASSWORD` — also the read-only login for Power BI |
+| `t212_compliance` | yes | `app_compliance` | Compliance login, password `T212_COMPLIANCE_PASSWORD` |
 
 Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
 
 ### Permissions
 
-| | admin | service | staff |
-|---|---|---|---|
-| SELECT on all tables, EXECUTE functions | yes | yes | yes |
-| INSERT / UPDATE / DELETE `accounts`, `account_state_history`, `transactions`, `transaction_matches` | yes | **no** — procedures only ([ADR 0012](docs/adr/0012-write-lockdown-security-definer.md)) | no |
-| INSERT / UPDATE `users` | yes | personal columns only (not `is_market_maker`, `user_id`, `registered_at`) | no |
-| DELETE `users` | yes (FKs restrict) | no | no |
-| Write `investment_assets`, `candles`, lookups | yes | yes | no — via `request_change` |
-| Write `change_requests` directly | yes | no | no |
-| Trading / account procedures | yes | yes | no |
-| `request_change` | yes | yes | yes |
-| `approve_change` / `reject_change` | yes | no | no |
-| Bound by triggers and constraints | yes | yes | yes |
+| | admin | service | staff | compliance |
+|---|---|---|---|---|
+| SELECT on all tables, EXECUTE functions | yes | yes | yes | yes |
+| INSERT / UPDATE / DELETE `accounts`, `account_state_history`, `transactions`, `transaction_matches` | yes | **no** — procedures only ([ADR 0012](docs/adr/0012-write-lockdown-security-definer.md)) | no | no |
+| INSERT / UPDATE `users` | yes | personal columns only (not `is_market_maker`, `user_id`, `registered_at`) | no | UPDATE of the two verification columns only |
+| DELETE `users` | yes (FKs restrict) | no | no | no |
+| Write `investment_assets`, `candles`, lookups | yes | yes | no — via `request_change` | no — via `request_change` |
+| Write `change_requests` directly | yes | no | no | no |
+| `freeze_account` / `unfreeze_account` | yes | yes | no | **yes** |
+| Other trading / account procedures | yes | yes | no | no |
+| `request_change` | yes | yes | yes | yes |
+| `approve_change` / `reject_change` | yes | no | no | no |
+| Bound by triggers and constraints | yes | yes | yes | yes |
 
 - `EXECUTE` on every procedure (and `lock_account`) is revoked from `PUBLIC` and granted as shown.
 - `ALTER DEFAULT PRIVILEGES` gives tables created later the default rights.
@@ -383,12 +392,14 @@ The main decisions have their own ADR in [`docs/adr/`](docs/adr/README.md):
 | [0015](docs/adr/0015-deferred-market-orders-and-trading-hours.md) | Market orders and trading hours deferred |
 | [0016](docs/adr/0016-market-maker.md) | Market maker as counterparty of last resort |
 | [0017](docs/adr/0017-transfer-states.md) | Deposits and withdrawals settle at once as FILLED |
+| [0018](docs/adr/0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
+| [0019](docs/adr/0019-compliance-role.md) | Compliance officer role |
 
 Smaller decisions:
 
 | Decision | Reason |
 |---|---|
-| Email lower-cased by trigger; phone stored as E.164 | `George@x.com` = `george@x.com`; one phone belongs to one user however it was typed. A single leading `0` is assumed Bulgarian (+359) |
+| Email or phone required (at least one); email lower-cased by trigger; phone stored as E.164 | `George@x.com` = `george@x.com`; one phone belongs to one user however it was typed. A single leading `0` is assumed Bulgarian (+359) |
 | Index on `account_state_history.reason` | Rows never change; useful for `GROUP BY reason` and prefix searches |
 | Fill cash rounded to cents | Balances stay at two decimals, so an account can be withdrawn to exactly 0 |
 | History and fills are append-only | They record what happened |
@@ -405,12 +416,12 @@ one file.
 
 | File | Tests | What is checked |
 |---|---|---|
-| `01_seed_data.sql` | 26 | The simulated history is consistent (states vs fills, limits, no self-trades, no negative balances or holdings, closed accounts empty, candles vs fills) and rich enough (users, assets, months, orders, freezes, closures) |
-| `02_constraints.sql` | 41 | Lookups, users (normalisation, defaults, Cyrillic), keys, GENERATED ALWAYS, ON DELETE RESTRICT, transaction CHECKs, match and candle CHECKs |
+| `01_seed_data.sql` | 27 | The simulated history is consistent (states vs fills, limits, no self-trades, no negative balances or holdings, closed accounts empty, candles vs fills) and rich enough (users, assets, months, orders, freezes, closures) |
+| `02_constraints.sql` | 45 | Lookups, users (email-or-phone rule, normalisation, defaults, Cyrillic), keys, GENERATED ALWAYS, ON DELETE RESTRICT, transaction CHECKs, match and candle CHECKs |
 | `03_triggers.sql` | 59 | T1–T7, each with passing and failing cases; ledger rules (immutable transactions, valid state transitions, append-only history and fills) |
 | `04_functions.sql` | 38 | Balance, reservations, holdings and remaining quantity on a hand-built scenario; current state; candle buckets (weeks, quarters, DST); `build_candles` OHLC/volume per interval, upsert, partial windows |
 | `05_procedures.sql` | 40 | Every procedure: success and failure; SECURITY DEFINER + search_path; all FKs RESTRICT and indexed |
-| `06_access_control.sql` | 47 | Service lock-down (no direct writes, procedures work, column grants), staff read-only, approval flow |
+| `06_access_control.sql` | 58 | Service lock-down (no direct writes, procedures work, column grants), compliance rights, staff read-only, approval flow |
 | concurrency (in `test-db.sh`) | 1 | Two sessions buy 800 on an account with 1000 at once: exactly one succeeds |
 
 Role tests use `SET SESSION AUTHORIZATION`, so permissions are tested for real.

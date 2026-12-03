@@ -12,7 +12,7 @@
 Trading 212 is an app for buying and selling stocks, ETFs, crypto currencies and CFDs.
 This project models its core as a relational database:
 
-- **Users** with identity and phone verification, and up to one open account per type
+- **Users** (signed up with an email, a phone number or both) with identity and phone verification, and up to one open account per type
   (Invest, CFD, Crypto). Accounts are never deleted; their state (ACTIVE, FROZEN, CLOSED) is
   a history with reasons.
 - **Transactions**: deposits, withdrawals and limit orders (BUY / SELL, fractional
@@ -23,8 +23,8 @@ This project models its core as a relational database:
 - **Candles** (OHLC + volume) per asset and interval, built from the fills.
 - **Business rules in the database**: 7 rule triggers (T1–T7) plus ledger triggers,
   stored procedures as the only write path for the application, row locks against double
-  spending, roles for the application, staff and admin, and an approval queue for staff
-  changes.
+  spending, roles for the application, staff, compliance officers and admin, and an
+  approval queue for staff changes.
 - **Sample data**: a deterministic 15-month simulation (91 users, 120 accounts, 36 assets,
   ~5 600 transactions, ~3 100 fills, ~5 700 candles) for the data warehouse and Power BI.
 
@@ -36,7 +36,7 @@ Course requirements: diagrams (`CourseWork-Conceptual-diagram.drawio` — Chen,
 |---|---|
 | [`SCHEMA.md`](SCHEMA.md) | Every table, constraint, index, trigger, function, procedure, role and permission |
 | [`SEEDING.md`](SEEDING.md) | How the sample data is generated and what it contains |
-| [`docs/adr/`](docs/adr/README.md) | 17 architecture decision records (why things are the way they are) |
+| [`docs/adr/`](docs/adr/README.md) | 19 architecture decision records (why things are the way they are) |
 
 ## Installation (Windows + WSL 2)
 
@@ -69,7 +69,7 @@ happens when `pgdata/` is empty.
 ./test-db.sh 03   # only db/tests/03_*.sql
 ```
 
-`test-db.sh` runs 251 SQL tests (each file in a transaction that is rolled back, so the
+`test-db.sh` runs 267 SQL tests (each file in a transaction that is rolled back, so the
 data is unchanged) and a concurrency test with two simultaneous sessions in a throw-away
 database.
 
@@ -95,10 +95,21 @@ Not used by the scripts above, but the init files are plain psql scripts (tested
 PostgreSQL 17; they need ≥ 14 for `date_bin`):
 
 ```bash
-export T212_SERVICE_PASSWORD='...' T212_STAFF_PASSWORD='...'   # read by 06_access_control.sql
+export T212_SERVICE_PASSWORD='...' T212_STAFF_PASSWORD='...' T212_COMPLIANCE_PASSWORD='...'
 createdb trading212
 for f in db/init/*.sql; do psql -X -q -v ON_ERROR_STOP=1 -1 -d trading212 -f "$f" || break; done
 ```
+
+## Logins
+
+| Login | Role | Can do |
+|---|---|---|
+| `trading212` (`POSTGRES_USER`) | admin | everything; approves staff change requests |
+| `t212_service` | application | reads; writes money and account state only through the procedures |
+| `t212_compliance` | compliance officer | reads; sets ID / phone verification; freezes and unfreezes accounts |
+| `t212_staff` | employee | reads; asks for changes with `request_change` (an admin approves) |
+
+Passwords are in `.env`. See `SCHEMA.md` → Access control for the full permission table.
 
 ## Connecting Power BI (or another client)
 
@@ -127,7 +138,7 @@ course-work/Implementations/
 ├── reset-db.sh, test-db.sh
 ├── db/init/        01_schema … 07_sample_data  (run in order)
 ├── db/tests/       01_seed_data … 06_access_control, lib/ (prelude, fixture, report)
-└── docs/adr/       0001 … 0017
+└── docs/adr/       0001 … 0019
 ```
 
 ## Possible extensions
