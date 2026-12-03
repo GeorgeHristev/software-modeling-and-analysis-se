@@ -30,9 +30,18 @@ SELECT tests.expect_error('users', 'email differing only in case is a duplicate'
 SELECT tests.expect_error('users', 'email must look like an email',
     $$INSERT INTO users (first_name, surname, email, password_hash) VALUES ('T', 'T', 'not-an-email', 'x')$$,
     '%users_email_check%');
-SELECT tests.expect_error('users', 'email is required',
+SELECT tests.expect_error('users', 'email or phone is required',
     $$INSERT INTO users (first_name, surname, password_hash) VALUES ('T', 'T', 'x')$$,
-    '%null value in column "email"%');
+    '%ck_users_contact%');
+SELECT tests.expect_error('users', 'a blank email counts as no email',
+    $$INSERT INTO users (first_name, surname, email, password_hash) VALUES ('T', 'T', '   ', 'x')$$,
+    '%ck_users_contact%');
+SELECT tests.expect_ok('users', 'phone only is enough',
+    $$INSERT INTO users (first_name, surname, phone, password_hash) VALUES ('T', 'T', '0899 111 222', 'x')$$);
+SELECT tests.expect_ok('users', 'email only is enough',
+    $$INSERT INTO users (first_name, surname, email, password_hash) VALUES ('T', 'T', 'only.email@example.com', 'x')$$);
+SELECT tests.expect_error('users', 'cannot remove the last contact',
+    $$UPDATE users SET phone = NULL WHERE phone = '+359899111222'$$, '%ck_users_contact%');
 SELECT tests.expect_true('users', 'new users default to PENDING verification',
     $$WITH i AS (INSERT INTO users (first_name, surname, email, password_hash)
                  VALUES ('T', 'T', 'default.state@example.com', 'x')
