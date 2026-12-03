@@ -39,12 +39,12 @@ Faculty number: 2401321047. Requirements as submitted: `course-work/project-temp
   `06_access_control`, `07_sample_data` (deterministic 15-month simulation via procedures).
 - `db/tests/0*.sql` per area; `db/tests/lib/` = begin (helpers) + fixture + end (report).
 - Docs: `README.md` (course README: install/run/Power BI), `SCHEMA.md` (full reference),
-  `SEEDING.md`, `docs/adr/0001-…0019` (one decision each; index in `docs/adr/README.md`).
+  `SEEDING.md`, `docs/adr/0001-…0020` (one decision each; index in `docs/adr/README.md`).
 
 ### Scripts (run from `course-work/Implementations/`)
 - `./reset-db.sh` — drop schema, rerun all `db/init/*.sql` (~20 s). Init scripts also run
   automatically on `docker-compose up -d` with an empty `pgdata/`.
-- `./test-db.sh` — 267 SQL tests (rolled back) + a two-session concurrency test in a
+- `./test-db.sh` — 280 SQL tests (rolled back) + a two-session concurrency test in a
   throw-away DB. `./test-db.sh 03` runs one file; `SKIP_CONCURRENCY=1` skips the race test.
   Keep them all passing.
 
@@ -74,7 +74,8 @@ Faculty number: 2401321047. Requirements as submitted: `course-work/project-temp
   requests approved by admin (`approve_change`; `change_requests` is intentionally not on
   the diagrams, ADR 0018). Compliance (t212_compliance): read, update the two verification
   columns, freeze/unfreeze (ADR 0019).
-- Users need an email or a phone (or both): `ck_users_contact`; email is nullable.
+- Users need an email or a phone (or both): `ck_users_contact`; email is nullable. The app
+  creates users only with `register_user` (no INSERT grant on users; ADR 0020).
 - From PL/pgSQL, procedures with an INOUT id need a variable: `CALL deposit(acc, 100, NULL, v)`.
   CALL arguments cannot contain subqueries.
 

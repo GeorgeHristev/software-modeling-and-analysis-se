@@ -23,3 +23,4 @@ One file per decision: Context / Decision / Consequences / Alternatives consider
 | [0017](0017-transfer-states.md) | Deposits and withdrawals settle at once as FILLED |
 | [0018](0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
 | [0019](0019-compliance-role.md) | Compliance officer role |
+| [0020](0020-register-user-procedure.md) | Users are created through `register_user` (email or phone required) |

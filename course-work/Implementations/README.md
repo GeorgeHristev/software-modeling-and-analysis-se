@@ -36,7 +36,7 @@ Course requirements: diagrams (`CourseWork-Conceptual-diagram.drawio` — Chen,
 |---|---|
 | [`SCHEMA.md`](SCHEMA.md) | Every table, constraint, index, trigger, function, procedure, role and permission |
 | [`SEEDING.md`](SEEDING.md) | How the sample data is generated and what it contains |
-| [`docs/adr/`](docs/adr/README.md) | 19 architecture decision records (why things are the way they are) |
+| [`docs/adr/`](docs/adr/README.md) | 20 architecture decision records (why things are the way they are) |
 
 ## Installation (Windows + WSL 2)
 
@@ -69,7 +69,7 @@ happens when `pgdata/` is empty.
 ./test-db.sh 03   # only db/tests/03_*.sql
 ```
 
-`test-db.sh` runs 267 SQL tests (each file in a transaction that is rolled back, so the
+`test-db.sh` runs 280 SQL tests (each file in a transaction that is rolled back, so the
 data is unchanged) and a concurrency test with two simultaneous sessions in a throw-away
 database.
 
@@ -138,7 +138,7 @@ course-work/Implementations/
 ├── reset-db.sh, test-db.sh
 ├── db/init/        01_schema … 07_sample_data  (run in order)
 ├── db/tests/       01_seed_data … 06_access_control, lib/ (prelude, fixture, report)
-└── docs/adr/       0001 … 0019
+└── docs/adr/       0001 … 0020
 ```
 
 ## Possible extensions
