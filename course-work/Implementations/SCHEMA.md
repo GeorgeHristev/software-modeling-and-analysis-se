@@ -220,7 +220,8 @@ Writes that a staff user wants to make, waiting for an admin (see
 [Access control](#access-control) and [ADR 0018](docs/adr/0018-staff-change-requests.md)).
 Defined in `06_access_control.sql`. It is an administrative approval queue and audit trail,
 not part of the trading domain: it names its target table in a text column instead of a
-foreign key, has no relationships, and is therefore **not drawn on the diagrams**.
+foreign key and has no relationships. It is **not on the Chen diagram**; on the logical
+diagram it is drawn on its own, without relationship lines, with an explanatory note.
 
 | Column | Type | Constraints |
 |---|---|---|
