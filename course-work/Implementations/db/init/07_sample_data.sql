@@ -245,6 +245,8 @@ BEGIN
         email := email || i || '@example.com';
         IF i % 9 = 0 THEN email := initcap(email); END IF;
         IF random() < 0.05 THEN phone := NULL; END IF;
+        -- a few users signed up with a phone number only (at least one contact is required)
+        IF i % 15 = 0 AND phone IS NOT NULL THEN email := NULL; END IF;
 
         -- 12 early users in September 2025, then sign-ups grow over time
         reg := CASE WHEN i <= 12
@@ -267,7 +269,7 @@ BEGIN
         INSERT INTO users (first_name, surname, email, phone, password_hash, id_document_number,
                            street, city, postcode, id_verification_state_id,
                            phone_verification_state_id, registered_at)
-        VALUES (first_name, surname, email, phone, 'demo-hash-' || md5(lower(email)), doc,
+        VALUES (first_name, surname, email, phone, 'demo-hash-' || md5(lower(coalesce(email, phone))), doc,
                 street, city, postcode, lookup_verification_state(id_state),
                 lookup_verification_state(phone_state), reg)
         RETURNING user_id INTO uid;

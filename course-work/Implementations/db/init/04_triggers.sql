@@ -27,10 +27,11 @@
 -- =====================================================================
 
 -- Emails are stored lower-cased, so the UNIQUE constraint is case-insensitive.
+-- A blank email becomes NULL (the user then needs a phone, ck_users_contact).
 CREATE FUNCTION fn_users_normalize_email() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    NEW.email := lower(btrim(NEW.email));
+    NEW.email := NULLIF(lower(btrim(NEW.email)), '');
     RETURN NEW;
 END;
 $$;

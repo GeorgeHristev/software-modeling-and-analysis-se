@@ -141,7 +141,7 @@ CREATE TABLE users (
     user_id                     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     first_name                  VARCHAR(50)  NOT NULL,
     surname                     VARCHAR(50)  NOT NULL,
-    email                       VARCHAR(255) NOT NULL UNIQUE   -- lower-cased by trigger
+    email                       VARCHAR(255) UNIQUE            -- lower-cased by trigger
                                 CHECK (email LIKE '_%@_%'),
     phone                       VARCHAR(20)  UNIQUE            -- E.164, normalised by trigger
                                 CHECK (phone ~ '^\+[1-9][0-9]{7,14}$'),
@@ -157,7 +157,9 @@ CREATE TABLE users (
     registered_at               TIMESTAMPTZ  NOT NULL DEFAULT clock_timestamp(),
     -- The platform's own liquidity provider (ADR 0016). Its sells are covered on the
     -- external exchange, so they are not backed by holdings in this database.
-    is_market_maker             BOOLEAN      NOT NULL DEFAULT false
+    is_market_maker             BOOLEAN      NOT NULL DEFAULT false,
+    -- A user signs up with an email, a phone number, or both (at least one).
+    CONSTRAINT ck_users_contact CHECK (email IS NOT NULL OR phone IS NOT NULL)
 );
 
 -- No balance column: the balance is computed by get_balance() (ADR 0004).

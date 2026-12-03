@@ -103,6 +103,9 @@ SELECT tests.expect_none('seed data', 'monthly volume = sum of daily volumes',
 SELECT tests.expect_true('seed data', '60-100 users, Latin and Cyrillic names',
     $$SELECT count(*) BETWEEN 60 AND 100 AND bool_or(first_name ~ '[А-Яа-я]') AND bool_or(first_name ~ '^[A-Za-z]+$')
       FROM users$$);
+SELECT tests.expect_true('seed data', 'users with email only, phone only and both',
+    $$SELECT bool_or(email IS NULL) AND bool_or(phone IS NULL) AND bool_or(email IS NOT NULL AND phone IS NOT NULL)
+      FROM users$$);
 SELECT tests.expect_true('seed data', 'mostly VERIFIED, some PENDING and REJECTED',
     $$SELECT count(*) FILTER (WHERE vs.name = 'VERIFIED') > count(*) / 2
          AND count(*) FILTER (WHERE vs.name = 'PENDING') > 0 AND count(*) FILTER (WHERE vs.name = 'REJECTED') > 0
