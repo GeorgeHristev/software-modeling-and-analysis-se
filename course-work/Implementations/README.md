@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Student** | George Hristev |
-| **Faculty number** | 2401321047 <!-- TODO George: confirm --> |
+| **Faculty number** | 2401321047 |
 | **Project** | Database for an online trading platform modelled after Trading 212 |
 | **Engine** | PostgreSQL 17 (Docker on WSL) |
 
