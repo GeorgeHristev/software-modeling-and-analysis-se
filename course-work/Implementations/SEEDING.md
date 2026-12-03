@@ -5,23 +5,20 @@ How the database is filled with data. For tables, triggers and permissions see
 
 ## Seed files
 
-Init files live in `db/init/` and run in file-name order, so the number prefix sets the
-order. A file must run after every table it inserts into (and every table those
-reference) exists.
+Init files live in `db/init/` and run in file-name order.
 
 | File | Contents |
 |---|---|
-| `01_schema.sql` | Tables, indexes, triggers (not a seeder, runs first) |
-| `02_lookup_data.sql` | Values for the 7 lookup tables |
-| `03_access_control.sql` | Roles and permissions (not a seeder; must run before 04 because 04 fills `change_requests`) |
-| `04_sample_data.sql` | Arbitrary users, accounts, state history, assets, transactions, fills, candles and change requests |
+| `01_schema.sql` – `05_procedures.sql` | Tables, functions, triggers, procedures (not seeders) |
+| `02_lookup_data.sql` | Values for the 7 lookup tables and the 7 candle intervals |
+| `06_access_control.sql` | Roles and permissions (must run before 07, which fills `change_requests`) |
+| `07_sample_data.sql` | A deterministic 15-month simulation (2025-09-01 → 2026-11-30) |
 
 ## When seeders run
 
-- **Automatically:** on `docker-compose up -d`, but **only when `pgdata/` is empty**
-  (the first start). The PostgreSQL image skips `db/init/` otherwise.
-- **Rebuild:** `./reset-db.sh` (from the host) drops everything and runs all
-  `db/init/*.sql` files again. **All data is lost.** No `sudo` needed.
+- **Automatically:** on `docker-compose up -d`, but **only when `pgdata/` is empty**.
+- **Rebuild:** `./reset-db.sh` drops everything and runs all `db/init/*.sql` files again
+  (about 20 seconds). **All data is lost.**
 - **One file by hand:**
 
   ```bash
@@ -29,119 +26,93 @@ reference) exists.
     'psql -v ON_ERROR_STOP=1 -1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/02_lookup_data.sql
   ```
 
-  `-1` runs the whole file in one transaction, and `ON_ERROR_STOP=1` stops at the first
-  error, so a failing file changes nothing.
+  `-1` runs the whole file in one transaction, so a failing file changes nothing.
 
-## Seeders are not re-runnable
+Seeders are not re-runnable on their own (lookup names and asset names are `UNIQUE`);
+use `./reset-db.sh`.
 
-Running a seeder a second time fails: lookup names are `UNIQUE`, and the sample data
-uses fixed ids. Because of `-1`, the failed run is rolled back and nothing changes. To
-seed again, use `./reset-db.sh`.
+## Rules every seeder follows
 
-## Lookup values (`02_lookup_data.sql`)
+- **Lookup ids are never typed.** `lookup_account_state('FROZEN')` and friends find the id
+  by its unique name and fail loudly on a typo. `transaction_types` is keyed by its code
+  (`'BUY'`), so that one is written directly.
+- **Money and state go through the procedures.** Accounts, history, transactions and fills
+  are written only with `create_account`, `deposit`, `withdraw`, `place_order`,
+  `record_match`, `cancel_order`, `reject_order`, `freeze_account`, `unfreeze_account`,
+  `close_account` and `build_candles`, so every row has passed T1–T7. Users, assets and
+  change requests are plain INSERTs (the application may write those directly).
+- **Events are replayed in time order.** Triggers judge "current state", "available
+  balance" and "remaining quantity" from what is already stored, so the simulation walks
+  forward day by day with a simulated clock (`seed.clock`). Procedures take an optional
+  `p_at` time for this; the application leaves it out.
+- **Deterministic.** `setseed(0.212)` fixes every `random()` call, and every loop has an
+  `ORDER BY`, so each run produces exactly the same data.
 
-The seeder does not give ids, so **ids follow the insert order**. Changing the order in
-the file changes the ids.
+## How the simulation works (`07_sample_data.sql`)
 
-| Table | id → name |
-|---|---|
-| verification_states | 1 pending, 2 verified, 3 rejected |
-| account_types | 1 invest, 2 cfd, 3 crypto |
-| account_states | 1 pending, 2 active, 3 suspended, 4 closed |
-| transaction_types | 1 deposit, 2 withdrawal, 3 buy, 4 sell |
-| transaction_states | 1 pending, 2 partially_filled, 3 filled, 4 cancelled, 5 rejected |
-| investment_asset_types | 1 stock, 2 etf, 3 crypto, 4 forex, 5 commodity |
-| time_units | 1 minute, 2 hour, 3 day, 4 week, 5 month |
+1. **Assets (36).** 16 stocks and 5 ETFs (traded from INVEST accounts), 6 crypto
+   currencies (CRYPTO), 3 forex pairs, 3 commodities and 3 indices (CFD). Each has a start
+   price, a daily volatility and a popularity weight.
+2. **Prices.** A daily geometric random walk per asset (normal steps scaled by its
+   volatility, small upward drift). Intraday prices add ±0.2 % noise.
+3. **Users (1 + 90).** The market maker "Liquidity Desk" ([ADR 0016](docs/adr/0016-market-maker.md))
+   and 90 customers: ~55 % Bulgarian (Cyrillic names, Bulgarian cities, phones typed as
+   `0888 123 456`, EUR), ~28 % UK (GBP), ~12 % Germany/Italy/Spain/Czechia (EUR), ~5 % US
+   (USD). 12 sign up in September 2025, the rest spread over the period with growth
+   towards the end. About 84 % VERIFIED, 8 % PENDING, 8 % REJECTED (recent sign-ups are
+   more often still PENDING). Some emails are typed in mixed case, some users have no phone.
+4. **Account plan.** Verified users open a first account (75 % INVEST) 1–3 days after
+   signing up, and maybe more types 5–150 days later (1–3 accounts each). 40 % of PENDING
+   users open an INVEST account they cannot use yet. REJECTED users' accounts are closed
+   after 3–10 days with reason "ID verification rejected".
+5. **Each day**, in this order:
+   - planned accounts open, with a first deposit;
+   - planned closures and unfreezes happen;
+   - every ACTIVE verified customer may: make the monthly deposit on their pay day; rarely
+     withdraw 10–60 % of the available balance; place an order (stocks, ETFs and CFDs only on
+     weekdays, crypto every day). Orders are 70 % marketable (filled at once, first against
+     waiting customer orders, the rest by the market maker in 1–3 fills, sometimes only partly),
+     ~27.5 % waiting limit orders 0.5–4 % away from the market, 2.5 % refused by a risk check
+     (`reject_order`). BUY size is 5–35 % of the available balance; SELL size 30–100 % of the
+     available holdings;
+   - rarely an account is frozen (CFD: "Margin call not met"; others: suspicious login,
+     AML review, chargeback, expired document); 65 % are unfrozen 2–27 days later;
+   - rarely an account is closed: open orders cancelled, holdings sold to the market maker,
+     the cash withdrawn, then `close_account`; 60 % of these customers open a new account of
+     the same type 10–60 days later;
+   - waiting customer orders are filled by the market maker at their limit when the day's
+     price range reaches it (sometimes only half), or cancelled after a few days.
+6. **Candles.** `build_candles` for every asset: 1 hour, 1 day, 1 week, 1 month and 3 months
+   over the whole period; 1 and 5 minutes only for the last week (2026-11-24 → 2026-12-01).
+7. **Change requests.** Three requests "filed by `t212_staff`": approved, rejected, pending.
 
-## Resolving lookup ids by name
+Passwords are placeholders (`demo-hash-<md5 of email>`), not real hashes. Currency
+conversion is ignored: a price is the same number for EUR, GBP and USD accounts.
 
-Tables store the lookup **id** (the FK), but seeders never hard-code id numbers. They
-find the id by its name:
+## What it produces
 
-```sql
-INSERT INTO transactions (account_id, asset_id, transaction_type_id, transaction_state_id, number_of_assets)
-VALUES (
-    1, 1,
-    (SELECT transaction_type_id  FROM transaction_types  WHERE name = 'buy'),
-    (SELECT transaction_state_id FROM transaction_states WHERE name = 'filled'),
-    2
-);
-```
-
-Why: the ids depend on the insert order in `02_lookup_data.sql`. A hard-coded `3` would
-silently point to a different type if that order changed; a name either finds the right
-row or fails loudly (NULL → `NOT NULL` violation).
-
-This lookup is indexed: every lookup `name` is `UNIQUE`, and PostgreSQL backs each
-UNIQUE constraint with a unique B-tree index (`<table>_name_key`, e.g.
-`transaction_types_name_key`). No extra index is needed.
-
-`04_sample_data.sql` writes rows as `VALUES` lists with names and converts each name with
-a subquery like the one above.
-
-## Sample data (`04_sample_data.sql`)
-
-Data **rows** (users, accounts, transactions...) use explicit ids, so fills can say
-"match buy 18 with sell 19". At the end, the identity counters are moved past the
-highest id with `setval`, so the next normal INSERT does not collide.
-
-| Table | Rows | What is in it |
+| Table | Rows | Notes |
 |---|---|---|
-| users | 10 | User 1 is the market maker. Bulgarian (Cyrillic) and UK customers. Phones written in different formats (`0888 123 456`, `00359 ...`, `+44 ...`) and one mixed-case email, to show the triggers. User 8 has ID verification pending, user 9 rejected, user 10 has no phone and no accounts |
-| accounts | 13 | invest / cfd / crypto in EUR and GBP. User 6 has the maximum of 3 accounts |
-| account_state_history | 17 | Every account opens at its `opening_date`. Account 5 suspended then active again (margin call), account 7 suspended (suspicious login), account 12 pending, account 13 closed (ID rejected) |
-| investment_assets | 10 | 4 stocks, 2 ETFs, Bitcoin, Ethereum, EUR/USD, Gold |
-| transactions | 47 | Deposits, withdrawals (one rejected), filled buys and sells, one partially filled sell, plus pending, cancelled and rejected orders. Fractional quantities (0.025 BTC, 2.5 Tesla) |
-| transaction_matches | 15 | One order filled in two chunks at different prices (18 ↔ 19). Customer-to-customer trades (32 ↔ 33, 34 ↔ 35, 43 ↔ 44) |
-| candle_intervals | 5 | 15 minute, 1 hour, 1 day, 1 week, 1 month |
-| candles | 1 710 | Daily candles 2026-01-01 → 2026-07-31 for every asset (crypto every day, others Monday–Friday), plus monthly candles built from them. 15 minute / hour / week have no candles yet |
-| change_requests | 3 | One approved, one rejected, one pending (filed by `t212_staff`) |
+| users | 91 | 68 VERIFIED, 12 PENDING, 10 REJECTED customers + market maker |
+| accounts | 120 | INVEST / CRYPTO / CFD; 78 EUR, 39 GBP, 3 USD |
+| account_state_history | 155 | 15 freezes (5 later unfrozen, 10 still FROZEN), 15 closures (9 "ID verification rejected", 6 voluntary; 2 customers reopened) |
+| investment_assets | 36 | every asset type |
+| transactions | 5 581 | 716 deposits, 176 withdrawals, 4 689 orders (2 406 by customers: 2 090 FILLED, 232 CANCELLED, 57 REJECTED, 25 PENDING, 2 PARTIALLY_FILLED) |
+| transaction_matches | 3 082 | 1 184 orders filled in more than one fill; 58 customer-to-customer fills |
+| candles | 5 740 | 1 954 hourly, 1 952 daily, 1 106 weekly, 435 monthly, 185 quarterly, 108 minute |
+| change_requests | 3 | approved / rejected / pending |
 
-How the values are made:
-- **Market maker.** Account 1 sells the first shares to customers, so its sells are
-  not backed by earlier buys. Customers only sell what they bought.
-- **Candle prices** are two sine waves around a base price per asset, so they look
-  like a market but are the same on every run. High/low are a little above/below
-  open/close, so the candle CHECK always holds.
-- **Monthly candles** take the first open, highest high, lowest low, last close and
-  total volume of that month's daily candles.
-- **Balances** are calculated at the end:
-  filled deposits − filled withdrawals − value bought + value sold.
-  Currency conversion is ignored. Once the balance trigger exists, this step can go.
-- Passwords are placeholders (`demo-hash-<md5 of email>`), not real hashes.
+These support the planned analytics: trading volume per asset and period, net deposits per
+month and currency, new users and accounts per month, order outcome ratios, most traded
+assets, OHLC and volatility, frozen and closed accounts with reasons, verification rate.
+Customer reports should filter `NOT users.is_market_maker`.
 
-## Rules for seed data
+## Checked by the tests
 
-The schema enforces these, so rows that break them are rejected:
-
-| Rule | Enforced by |
-|---|---|
-| Emails are stored lower-case; two emails differing only in case clash | `trg_users_normalize_email` + UNIQUE |
-| Phones are stored as E.164 (`0888 123 456` → `+359888123456`) and must be unique; several NULLs are fine | `trg_users_normalize_phone` + UNIQUE + CHECK |
-| Transactions cannot be updated (except `transaction_state_id`) or deleted — insert them with their final values | `trg_transactions_immutable` |
-| `currency` is three uppercase letters (`EUR`, `GBP`, `BGN`) | CHECK |
-| One account state per account per moment (`changed_at`) | PK |
-| A match's buy side must be a `buy`, its sell side a `sell`, both for the same asset | `trg_matches_check_sides` |
-| Quantities, prices and amounts are > 0 | CHECK |
-| Candle low ≤ open/close ≤ high; volume ≥ 0 | CHECK |
-| Only one interval per (time unit, count), e.g. one "15 minute" | UNIQUE |
-| Request columns match the operation; reviewer set only when reviewed | CHECK on `change_requests` |
-
-These are **not** enforced by the schema. The seeder gets them right itself, and
-`./test-db.sh` checks each one:
-
-- Every account has at least one `account_state_history` row, and the first one is at
-  its `opening_date`.
-- A user has at most 3 accounts.
-- Deposits/withdrawals have `amount` only; buys/sells have `asset_id` and
-  `number_of_assets` only.
-- A transaction's fills add up to no more than its `number_of_assets`.
-- An order's state agrees with its fills (`filled` = fully matched, `partially_filled`
-  = some, `pending` / `rejected` = none, `cancelled` = less than all).
-- Fill prices respect limit prices (buy: price ≤ limit; sell: price ≥ limit).
-- Fills happen after both orders were created.
-- Customers only sell what they bought (market maker excluded).
-- Orders are only placed while the account is `active`.
-- Users with a rejected ID have no active account.
-- `accounts.balance` matches transactions and fills, and is never negative.
-- Monthly candles agree with the daily candles.
+`db/tests/01_seed_data.sql` checks after every rebuild that the generated history is
+consistent: every account starts ACTIVE at `opening_date`; nothing follows CLOSED; at most
+one open account per user and type; order states agree with fills; fills respect limits,
+happen after their orders and are never self-trades; no negative balances or customer
+holdings; closed accounts are empty; transactions happen only while ACTIVE and only for
+VERIFIED users; daily and monthly candles agree with the fills; and that the volumes above
+stay in the target ranges.

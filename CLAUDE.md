@@ -28,34 +28,68 @@ check. Keep explanations short and conversational.
    `course-work/implementations`, with a `README.md` (faculty number, project name,
    short description, install + run instructions).
 
-**Engine: PostgreSQL 17 in Docker** (`course-work/Implementations/docker-compose.yml`, port 5432,
-credentials in gitignored `.env`). Schema in `db/init/01_schema.sql`, lookup values in
-`02_lookup_data.sql` (identity is BY DEFAULT; lookup ids follow insert order). Init scripts
-only run on an empty `pgdata/`. Avoid SQL keywords as column names (hence `unit_count`,
-`open_price`...). Done triggers: email lower-case, phone → E.164 (single leading 0 = +359),
-transactions immutable except transaction_state_id (no delete), match buy/sell/same-asset.
-Seeders store lookup ids but resolve them by name (subquery on the UNIQUE `name`, already
-indexed) — never hard-code ids. Docs: `SCHEMA.md` (full reference), `SEEDING.md`.
-`03_access_control.sql`: roles app_admin / app_service / app_staff, logins t212_service and
-t212_staff (passwords in .env); staff are read-only and write via `request_change`, admin runs
-`approve_change` / `reject_change` (change_requests table). `04_sample_data.sql`: sample data
-with explicit row ids + setval; balance computed at the end. Host scripts: `./reset-db.sh`
-(rebuild, no sudo), `./test-db.sh` (76 tests in db/tests/, rolled back; keep them passing).
-Next: balance trigger, a function, data warehouse, Power BI.
+**Engine: PostgreSQL 17 in Docker on WSL** (`course-work/Implementations/docker-compose.yml`,
+container `trading212-db`, credentials in gitignored `.env`). Native PostgreSQL 16 is also
+running in WSL on 127.0.0.1:5432, so the container's 5432 is NOT published to the host
+(scripts use `docker exec`, so they work; Power BI needs `POSTGRES_PORT=5433` + recreate).
+
+### Files (all under `course-work/Implementations/`)
+- `db/init/` runs in order: `01_schema` (tables, constraints, indexes, `lookup_*` helpers),
+  `02_lookup_data` (+ candle intervals), `03_functions`, `04_triggers`, `05_procedures`,
+  `06_access_control`, `07_sample_data` (deterministic 15-month simulation via procedures).
+- `db/tests/0*.sql` per area; `db/tests/lib/` = begin (helpers) + fixture + end (report).
+- Docs: `README.md` (course README: install/run/Power BI), `SCHEMA.md` (full reference),
+  `SEEDING.md`, `docs/adr/0001-…0017` (one decision each; index in `docs/adr/README.md`).
+
+### Scripts (run from `course-work/Implementations/`)
+- `./reset-db.sh` — drop schema, rerun all `db/init/*.sql` (~20 s). Init scripts also run
+  automatically on `docker-compose up -d` with an empty `pgdata/`.
+- `./test-db.sh` — 251 SQL tests (rolled back) + a two-session concurrency test in a
+  throw-away DB. `./test-db.sh 03` runs one file; `SKIP_CONCURRENCY=1` skips the race test.
+  Keep them all passing.
+
+### Current rules (changed since the original design chat — see ADRs)
+- **No balance column.** `get_balance`, `get_available_balance` (minus open-BUY
+  reservations), `get_holdings`, `get_available_holdings`, `get_remaining_quantity`,
+  `get_current_account_state`. Fill cash = round(qty × price, 2).
+- **One open account per type** (T1; FROZEN counts, CLOSED doesn't), not "max 3 incl. closed".
+  **CLOSED is final** (T3); come back = new account. Close needs balance 0, no open orders,
+  no holdings (T4).
+- **`transaction_types` PK is a text code** (`BUY/SELL/DEPOSIT/WITHDRAW`); column
+  `transactions.transaction_type`. Other lookups: integer id + UNIQUE upper-case `name`,
+  always found via `lookup_*('NAME')`, never numeric ids.
+- History PK `(account_id, account_state_id, changed_at)`; all timestamps default
+  **`clock_timestamp()`**; history and fills are append-only; every FK ON DELETE RESTRICT;
+  identities GENERATED ALWAYS.
+- **Triggers own order states** (T7 after each fill); T6 validates fills (no self-trade by
+  user, open orders, ACTIVE accounts, limits, remaining qty); T5 trading rules (VERIFIED,
+  ACTIVE, orders start PENDING, transfers FILLED, balance/holdings checks).
+- Every order needs a limit price (market orders deferred). Deposits/withdrawals settle at
+  once as FILLED. `users.is_market_maker` may sell without holdings (seed: "Liquidity Desk").
+- **Lock-down:** `app_service` (login t212_service, = the app role) cannot write accounts,
+  account_state_history, transactions, transaction_matches directly; it calls the
+  SECURITY DEFINER procedures (`create_account`, `close/freeze/unfreeze_account`,
+  `place_order`, `deposit`, `withdraw`, `cancel_order`, `reject_order`, `record_match`,
+  `build_candles`), which lock rows `FOR UPDATE`. Staff (t212_staff) read-only + change
+  requests approved by admin (`approve_change`).
+- From PL/pgSQL, procedures with an INOUT id need a variable: `CALL deposit(acc, 100, NULL, v)`.
+  CALL arguments cannot contain subqueries.
+
+Next: data warehouse diagram, Power BI report, diagram updates (George does the diagrams).
 
 ## Tables, keys and relationships
 
-Lookup tables (each: `<entity>_id` PK + `name` UNIQUE):
+Lookup tables (each: `<entity>_id` PK + `name` UNIQUE; `transaction_types` is keyed by the text code `transaction_type`):
 `verification_states`, `account_types`, `account_states`, `transaction_types`,
 `transaction_states`, `investment_asset_types`, `time_units`.
 
 | Table | Keys | Other columns |
 |---|---|---|
-| users | PK user_id; email UNIQUE (lower-cased by trigger), phone UNIQUE; FK id_verification_state_id, FK phone_verification_state_id → verification_states | first_name, surname, email (UNIQUE), phone, password_hash, id_document_number, street, city, postcode |
-| accounts | PK account_id; FK user_id (NOT NULL); FK account_type_id | currency, opening_date, balance (derived) |
-| account_state_history | PK (account_id, changed_at); account_state_id is a plain FK (one state per moment) | reason (indexed for analytics) |
-| investment_assets | PK asset_id; FK asset_type_id | name |
-| transactions | PK transaction_id; FK account_id (NOT NULL); FK asset_id (**NULLABLE**); FK transaction_type_id; FK transaction_state_id | number_of_assets, limit_price, amount, created_at |
+| users | PK user_id; email UNIQUE (lower-cased by trigger), phone UNIQUE; FK id_verification_state_id, FK phone_verification_state_id → verification_states (default PENDING) | first_name, surname, email, phone, password_hash, id_document_number, street, city, postcode, registered_at, is_market_maker |
+| accounts | PK account_id; FK user_id (NOT NULL, locked by T2); FK account_type_id | currency, opening_date (no balance column) |
+| account_state_history | PK (account_id, account_state_id, changed_at); index (account_id, changed_at DESC) | reason (indexed for analytics) |
+| investment_assets | PK asset_id; FK asset_type_id; name UNIQUE | name |
+| transactions | PK transaction_id; FK account_id (NOT NULL); FK asset_id (**NULLABLE**); FK transaction_type (text code); FK transaction_state_id | number_of_assets, limit_price, amount, created_at |
 | transaction_matches | PK match_id; FK buy_transaction_id, FK sell_transaction_id → transactions | quantity, price, matched_at |
 | candle_intervals | PK interval_id; FK time_unit_id; **UNIQUE (time_unit_id, unit_count)** | unit_count (CHECK > 0) |
 | candles | PK (asset_id, interval_id, start_time); asset_id and interval_id are FKs | open_price, high_price, low_price, close_price, volume |
@@ -81,12 +115,12 @@ asset and an interval. A user may have 0 accounts (Trading 212 limits to 0..3).
   have no limit. The fill price comes from the match.
 - **Fractional shares** → quantities are `DECIMAL(18,6)`.
 - **Account state** is NOT stored on accounts. Current state = newest row in
-  `account_state_history`. The PK `(account_id, changed_at)` serves that lookup (scanned backwards). No cache unless needed
-  (if added, invalidate on every new history write).
+  `account_state_history` (`get_current_account_state`, index `ix_ash_account_changed`).
+  No cache unless needed (if added, invalidate on every new history write).
 - **opening_date** is stored on accounts even though it could be derived from the first
   history row — it never changes, so no drift risk. Write both in one DB transaction.
-- **balance** is derived from transactions. If stored as a cache, keep it in sync with
-  a **trigger** (planned use of the required trigger) and write inside DB transactions.
+- **balance** is derived from transactions and fills by `get_balance` — not stored
+  (ADR 0004).
 - **Holdings / inventory** is NOT a table; derived from fills (could become a view).
 - **Verification**: one shared `verification_states` lookup (pending / verified /
   rejected) used by two FKs on users — booleans can't express "pending" vs "rejected".
@@ -98,11 +132,10 @@ asset and an interval. A user may have 0 accounts (Trading 212 limits to 0..3).
 - Market open/close hours and exchanges were deliberately left out — mention in the
   README as a possible extension.
 
-## Planned required objects
-- **Trigger**: keep `accounts.balance` in sync when transactions/matches are written.
-- **Function**: e.g. current account state, account balance, or holdings per asset.
-- **Stored procedure**: e.g. build candles from matches for an asset/interval/period,
-  or place an order.
+## Required objects (done)
+- Triggers: T1–T7 + normalisation + ledger (12 in total) — `04_triggers.sql`.
+- Functions: `get_*` + `candle_bucket_start` + lookup helpers — `03_functions.sql`, `01_schema.sql`.
+- Procedures: 13 in `05_procedures.sql` + change-request procedures in `06_access_control.sql`.
 
 ## Data types
 - MS SQL Server: NVARCHAR for human text (Cyrillic names/addresses!), VARCHAR for ASCII
@@ -111,12 +144,16 @@ asset and an interval. A user may have 0 accounts (Trading 212 limits to 0..3).
   IDENTITY; trigger = trigger function + trigger; **FKs are not auto-indexed**.
 
 ## Known loose ends
+- Diagrams are out of date with the implementation (George updates them himself; never
+  edit the .drawio files). Changes to draw: `transaction_types` PK → text code
+  `transaction_type`, `transactions.transaction_type` FK; remove `accounts.balance`;
+  history PK (account_id, account_state_id, changed_at); add `users.registered_at`,
+  `users.is_market_maker`; UQ on `investment_assets.name` and `users.phone`; UNIQUE
+  (time_unit_id, unit_count); renamed columns (`unit_count`, `open/high/low/close_price`);
+  PostgreSQL types; `change_requests` table.
 - Chen diagram is missing some logical-model columns: transaction `amount`, candle
   `volume`, history `reason`, match `match_id` / `matched_at`; address should be drawn
-  as composite (street, city, postcode). Keep both diagrams in sync.
-- Chen: `start_time` needs a dashed underline (partial key); the "Requires" diamond
-  (candle interval ↔ time unit) needs cardinalities.
-- Logical: mark the UNIQUE (time_unit_id, count) constraint; update types once the DB
-  engine is chosen.
+  as composite (street, city, postcode). `start_time` needs a dashed underline (partial
+  key); the "Requires" diamond (candle interval ↔ time unit) needs cardinalities.
 - Data warehouse not started. Natural fact candidates: transaction matches (fills),
-  transactions, account state history, candles.
+  transactions, account state history, candles, daily balance snapshots.
