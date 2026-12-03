@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17
+    container_name: trading212-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      # Passwords for the login roles created by db/init/03_access_control.sql
+      T212_SERVICE_PASSWORD: ${T212_SERVICE_PASSWORD:?set T212_SERVICE_PASSWORD in .env}
+      T212_STAFF_PASSWORD: ${T212_STAFF_PASSWORD:?set T212_STAFF_PASSWORD in .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Scripts here run once, in alphabetical order, on an empty data directory.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # Data lives next to the project but is gitignored.
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
