@@ -29,9 +29,9 @@ check. Keep explanations short and conversational.
    short description, install + run instructions).
 
 **Engine: PostgreSQL 17 in Docker on WSL** (`course-work/Implementations/docker-compose.yml`,
-container `trading212-db`, credentials in gitignored `.env`). Native PostgreSQL 16 is also
-running in WSL on 127.0.0.1:5432, so the container's 5432 is NOT published to the host
-(scripts use `docker exec`, so they work; Power BI needs `POSTGRES_PORT=5433` + recreate).
+container `trading212-db`, port 5432 published to the host, credentials in gitignored `.env`).
+The old native PostgreSQL install in WSL is stopped (it used to hold 5432); keep it off.
+Faculty number: 2401321047. Requirements as submitted: `course-work/project-template.md`.
 
 ### Files (all under `course-work/Implementations/`)
 - `db/init/` runs in order: `01_schema` (tables, constraints, indexes, `lookup_*` helpers),
