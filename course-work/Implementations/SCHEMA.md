@@ -22,7 +22,7 @@ seeded is described in `SEEDING.md`; installation and running are in `README.md`
 | `db/tests/0*.sql` | Tests per area; `db/tests/lib/` holds the shared prelude, fixture and report |
 | `reset-db.sh` | Rebuilds the database from `db/init/` (deletes all data) |
 | `test-db.sh` | Runs `db/tests/` and the concurrency test from the host |
-| `docs/adr/` | Architecture decision records (ADR 0001–0019) |
+| `docs/adr/` | Architecture decision records (ADR 0001–0020) |
 | `SEEDING.md` | How the sample data is generated and what it contains |
 
 ## Type mapping
@@ -80,7 +80,38 @@ Lookup helpers (`01_schema.sql`, STABLE, case-insensitive): `lookup_verification
 | is_market_maker | BOOLEAN | NOT NULL, DEFAULT false — **new** ([ADR 0016](docs/adr/0016-market-maker.md)) |
 
 Table CHECK `ck_users_contact`: `email IS NOT NULL OR phone IS NOT NULL` — a user signs up
-with an email, a phone number or both.
+with an email, a phone number or both. See [Registering a user](#registering-a-user) for
+every layer that enforces it.
+
+#### Registering a user
+
+The rule "a user needs an email or a phone number (or both)" is enforced in three layers
+([ADR 0020](docs/adr/0020-register-user-procedure.md)). Each one alone would stop a user
+without contact; together they give a clear message and cannot be bypassed.
+
+| # | Layer | Where | What it does when the rule is broken |
+|---|---|---|---|
+| 1 | **Procedure** `register_user` | `05_procedures.sql` | Treats blank values as missing; if both are missing it raises `a user needs an email or a phone number (or both)` **before** writing anything. Also turns a duplicate into `email … is already registered` / `phone number … is already registered` |
+| 2 | **Triggers** `trg_users_normalize_email`, `trg_users_normalize_phone` | `04_triggers.sql` | Store the email lower-cased (blank → NULL) and the phone as E.164, so UNIQUE ignores case and spelling |
+| 3 | **Table CHECKs** `ck_users_contact`, `users_email_check`, `users_phone_check` | `01_schema.sql` | Refuse the row whoever inserts or updates it (admin, approved change request, a later `UPDATE … SET phone = NULL`) |
+| — | **Permissions** | `06_access_control.sql` | The application (`app_service`) has no `INSERT` on `users`: it must call `register_user` |
+
+Flow of `CALL register_user(first_name, surname, email, phone, password_hash, …)`:
+
+1. `email` / `phone` are trimmed; empty strings become NULL.
+2. Both NULL → error, nothing is written (the caller's transaction rolls back).
+3. `INSERT INTO users …` with `registered_at = p_at or clock_timestamp()`; both verification
+   states start `PENDING`, `is_market_maker` stays false.
+4. The triggers normalise email and phone; the CHECKs and UNIQUE constraints run.
+5. A UNIQUE violation is re-raised with a readable message; any other error is passed on.
+6. The new `user_id` is returned in `p_user_id`.
+
+```sql
+CALL register_user('Иван', 'Петров', 'ivan@example.com', NULL, '<hash>');       -- email only
+CALL register_user('Ivan', 'Petrov', NULL, '0888 123 456', '<hash>');           -- phone only
+CALL register_user('Ivan', 'Petrov', NULL, '  ', '<hash>');
+-- ERROR:  a user needs an email or a phone number (or both)
+```
 
 ### accounts
 
@@ -293,6 +324,7 @@ pass a variable for it, e.g. `CALL deposit(acc, 100, NULL, v)`).
 
 | Procedure | Who can call it | What it does |
 |---|---|---|
+| `register_user(first_name, surname, email, phone, password_hash, id_document_number, street, city, postcode, p_at, INOUT user_id)` | admin, service | Creates a user; requires an email or a phone (or both), readable errors for duplicates. The application's only way to create users ([details](#registering-a-user)) |
 | `create_account(user_id, account_type, currency, p_at, INOUT account_id)` | admin, service | Locks the user, inserts the account and its first ACTIVE history row ("Account opened") in one transaction. T1 checks it |
 | `close_account(account_id, reason, p_at)` | admin, service | CLOSED history row; T3/T4 check it |
 | `freeze_account(account_id, reason, p_at)` | admin, service, compliance | ACTIVE → FROZEN |
@@ -319,6 +351,7 @@ exactly one row. If the change fails, the call rolls back and the request stays 
 
 ```sql
 -- as t212_service (the application)
+CALL register_user('Ivan', 'Petrov', 'ivan@example.com', '0888 123 456', '<hash>');  -- returns p_user_id
 CALL create_account(42, 'INVEST', 'EUR');          -- returns p_account_id
 CALL deposit(120, 500.00);
 CALL place_order(120, 7, 'BUY', 2.5, 101.20);      -- returns p_transaction_id
@@ -355,7 +388,8 @@ Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
 |---|---|---|---|---|
 | SELECT on all tables, EXECUTE functions | yes | yes | yes | yes |
 | INSERT / UPDATE / DELETE `accounts`, `account_state_history`, `transactions`, `transaction_matches` | yes | **no** — procedures only ([ADR 0012](docs/adr/0012-write-lockdown-security-definer.md)) | no | no |
-| INSERT / UPDATE `users` | yes | personal columns only (not `is_market_maker`, `user_id`, `registered_at`) | no | UPDATE of the two verification columns only |
+| INSERT `users` | yes | **no** — `register_user` only | no | no |
+| UPDATE `users` | yes | personal columns only (not `is_market_maker`, `user_id`, `registered_at`) | no | the two verification columns only |
 | DELETE `users` | yes (FKs restrict) | no | no | no |
 | Write `investment_assets`, `candles`, lookups | yes | yes | no — via `request_change` | no — via `request_change` |
 | Write `change_requests` directly | yes | no | no | no |
@@ -394,6 +428,7 @@ The main decisions have their own ADR in [`docs/adr/`](docs/adr/README.md):
 | [0017](docs/adr/0017-transfer-states.md) | Deposits and withdrawals settle at once as FILLED |
 | [0018](docs/adr/0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
 | [0019](docs/adr/0019-compliance-role.md) | Compliance officer role |
+| [0020](docs/adr/0020-register-user-procedure.md) | Users are created through `register_user` (email or phone required) |
 
 Smaller decisions:
 
@@ -420,8 +455,8 @@ one file.
 | `02_constraints.sql` | 45 | Lookups, users (email-or-phone rule, normalisation, defaults, Cyrillic), keys, GENERATED ALWAYS, ON DELETE RESTRICT, transaction CHECKs, match and candle CHECKs |
 | `03_triggers.sql` | 59 | T1–T7, each with passing and failing cases; ledger rules (immutable transactions, valid state transitions, append-only history and fills) |
 | `04_functions.sql` | 38 | Balance, reservations, holdings and remaining quantity on a hand-built scenario; current state; candle buckets (weeks, quarters, DST); `build_candles` OHLC/volume per interval, upsert, partial windows |
-| `05_procedures.sql` | 40 | Every procedure: success and failure; SECURITY DEFINER + search_path; all FKs RESTRICT and indexed |
-| `06_access_control.sql` | 58 | Service lock-down (no direct writes, procedures work, column grants), compliance rights, staff read-only, approval flow |
+| `05_procedures.sql` | 51 | Every procedure: success and failure (incl. `register_user`: email only, phone only, both, neither, blanks, duplicates); SECURITY DEFINER + search_path; all FKs RESTRICT and indexed |
+| `06_access_control.sql` | 60 | Service lock-down (no direct writes incl. users, procedures work, column grants), compliance rights, staff read-only, approval flow |
 | concurrency (in `test-db.sh`) | 1 | Two sessions buy 800 on an account with 1000 at once: exactly one succeeds |
 
 Role tests use `SET SESSION AUTHORIZATION`, so permissions are tested for real.

@@ -39,8 +39,10 @@ use `./reset-db.sh`.
 - **Money and state go through the procedures.** Accounts, history, transactions and fills
   are written only with `create_account`, `deposit`, `withdraw`, `place_order`,
   `record_match`, `cancel_order`, `reject_order`, `freeze_account`, `unfreeze_account`,
-  `close_account` and `build_candles`, so every row has passed T1–T7. Users, assets and
-  change requests are plain INSERTs (the application may write those directly).
+  `close_account` and `build_candles`, so every row has passed T1–T7. Customers are
+  created with `register_user` (email or phone required) and their verification outcome is
+  set afterwards; the market maker (which needs `is_market_maker`), assets and change
+  requests are plain INSERTs by the admin.
 - **Events are replayed in time order.** Triggers judge "current state", "available
   balance" and "remaining quantity" from what is already stored, so the simulation walks
   forward day by day with a simulated clock (`seed.clock`). Procedures take an optional
