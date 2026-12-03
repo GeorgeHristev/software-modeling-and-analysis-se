@@ -22,8 +22,9 @@ change customer data with no second pair of eyes and no record of why.
 - Every staff change has a four-eyes check and an audit trail.
 - `change_requests` names its target table in a text column instead of a foreign key (one
   request can point at any table), so it has **no relationships** to other tables.
-- It is an administrative mechanism, not part of the trading domain, so it is **not drawn on
-  the conceptual (Chen) or logical (Crow's Foot) diagrams**. It is documented in `SCHEMA.md`.
+- It is an administrative mechanism, not part of the trading domain, so it is **not on the
+  conceptual (Chen) diagram**. The logical (Crow's Foot) diagram shows it as a separate table
+  with no relationship lines and a note explaining why. Documented in `SCHEMA.md`.
 
 ## Alternatives considered
 - **Give staff direct write access:** simple, no control or audit.

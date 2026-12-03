@@ -71,8 +71,8 @@ Faculty number: 2401321047. Requirements as submitted: `course-work/project-temp
   SECURITY DEFINER procedures (`create_account`, `close/freeze/unfreeze_account`,
   `place_order`, `deposit`, `withdraw`, `cancel_order`, `reject_order`, `record_match`,
   `build_candles`), which lock rows `FOR UPDATE`. Staff (t212_staff) read-only + change
-  requests approved by admin (`approve_change`; `change_requests` is intentionally not on
-  the diagrams, ADR 0018). Compliance (t212_compliance): read, update the two verification
+  requests approved by admin (`approve_change`; `change_requests` is drawn on the logical
+  diagram only, unconnected, with a note — ADR 0018). Compliance (t212_compliance): read, update the two verification
   columns, freeze/unfreeze (ADR 0019).
 - Users need an email or a phone (or both): `ck_users_contact`; email is nullable. The app
   creates users only with `register_user` (no INSERT grant on users; ADR 0020).
@@ -149,12 +149,15 @@ asset and an interval. A user may have 0 accounts (Trading 212 limits to 0..3).
 
 ## Known loose ends
 - Diagrams are out of date with the implementation (George updates them himself; never
-  edit the .drawio files). Changes to draw: `transaction_types` PK → text code
+  edit the .drawio files unless he asks). Changes to draw: `transaction_types` PK → text code
   `transaction_type`, `transactions.transaction_type` FK; remove `accounts.balance`;
   history PK (account_id, account_state_id, changed_at); add `users.registered_at`,
   `users.is_market_maker`; UQ on `investment_assets.name` and `users.phone`; UNIQUE
   (time_unit_id, unit_count); renamed columns (`unit_count`, `open/high/low/close_price`);
-  PostgreSQL types; `change_requests` table.
+  PostgreSQL types. (Done by request on 2026-12-03, logical page of
+  `CourseWork-Logical-Model-Diagram.drawio` only: `change_requests` table + note, and a
+  `ck_users_contact` note above `users`. Both .drawio files hold the same two pages;
+  only the logical file was changed.)
 - Chen diagram is missing some logical-model columns: transaction `amount`, candle
   `volume`, history `reason`, match `match_id` / `matched_at`; address should be drawn
   as composite (street, city, postcode). `start_time` needs a dashed underline (partial
