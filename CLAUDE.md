@@ -79,7 +79,7 @@ Faculty number: 2401321047. Requirements as submitted: `course-work/project-temp
 - From PL/pgSQL, procedures with an INOUT id need a variable: `CALL deposit(acc, 100, NULL, v)`.
   CALL arguments cannot contain subqueries.
 
-Next: data warehouse diagram, Power BI report, diagram updates (George does the diagrams).
+Next: data warehouse diagram, Power BI report.
 
 ## Tables, keys and relationships
 
@@ -148,19 +148,12 @@ asset and an interval. A user may have 0 accounts (Trading 212 limits to 0..3).
   IDENTITY; trigger = trigger function + trigger; **FKs are not auto-indexed**.
 
 ## Known loose ends
-- Diagrams are out of date with the implementation (George updates them himself; never
-  edit the .drawio files unless he asks). Changes to draw: `transaction_types` PK → text code
-  `transaction_type`, `transactions.transaction_type` FK; remove `accounts.balance`;
-  history PK (account_id, account_state_id, changed_at); add `users.registered_at`,
-  `users.is_market_maker`; UQ on `investment_assets.name` and `users.phone`; UNIQUE
-  (time_unit_id, unit_count); renamed columns (`unit_count`, `open/high/low/close_price`);
-  PostgreSQL types. (Done by request on 2026-12-03, logical page of
-  `CourseWork-Logical-Model-Diagram.drawio` only: `change_requests` table + note, and a
-  `ck_users_contact` note above `users`. Both .drawio files hold the same two pages;
-  only the logical file was changed.)
-- Chen diagram is missing some logical-model columns: transaction `amount`, candle
-  `volume`, history `reason`, match `match_id` / `matched_at`; address should be drawn
-  as composite (street, city, postcode). `start_time` needs a dashed underline (partial
-  key); the "Requires" diamond (candle interval ↔ time unit) needs cardinalities.
+- Diagrams (updated on George's request, 2026-12-03): both .drawio files hold the same two
+  pages (Chen + logical) and are kept identical. Logical page matches the database
+  (PostgreSQL types, UQ markers, UQ1 = composite unique, change_requests + notes, all
+  relationship lines attached). Chen page: added Street/City/Postcode (composite address),
+  Reason, Volume, Match id, Matched at, Registered at, Market maker; Start time has a
+  dashed underline (partial key). User was made taller (80 px) and its right-hand
+  attributes respaced to fit them. Edit .drawio files only when George asks.
 - Data warehouse not started. Natural fact candidates: transaction matches (fills),
   transactions, account state history, candles, daily balance snapshots.
