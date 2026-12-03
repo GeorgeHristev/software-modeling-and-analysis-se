@@ -266,13 +266,16 @@ BEGIN
             WHEN id_state = 'VERIFIED' OR random() < 0.5 THEN 'VERIFIED'
             ELSE 'PENDING' END;
 
-        INSERT INTO users (first_name, surname, email, phone, password_hash, id_document_number,
-                           street, city, postcode, id_verification_state_id,
-                           phone_verification_state_id, registered_at)
-        VALUES (first_name, surname, email, phone, 'demo-hash-' || md5(lower(coalesce(email, phone))), doc,
-                street, city, postcode, lookup_verification_state(id_state),
-                lookup_verification_state(phone_state), reg)
-        RETURNING user_id INTO uid;
+        -- registration goes through the procedure (email or phone required, ADR 0020);
+        -- the verification outcome is set afterwards, as compliance would do
+        uid := NULL;
+        CALL register_user(first_name, surname, email, phone,
+                           'demo-hash-' || md5(lower(coalesce(email, phone))), doc,
+                           street, city, postcode, reg, uid);
+        UPDATE users
+        SET id_verification_state_id    = lookup_verification_state(id_state),
+            phone_verification_state_id = lookup_verification_state(phone_state)
+        WHERE user_id = uid;
 
         INSERT INTO seed_users VALUES (uid, currency, exp(0.8 * pg_temp.gauss()), reg, id_state);
     END LOOP;

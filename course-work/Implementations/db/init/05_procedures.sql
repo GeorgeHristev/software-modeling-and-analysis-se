@@ -27,6 +27,65 @@ END;
 $$;
 
 -- =====================================================================
+-- Users
+-- =====================================================================
+
+-- Registers a user (ADR 0020). The only way the application creates users.
+--   1. Blank email / phone (only spaces) count as missing.
+--   2. At least one of them is required, otherwise nothing is written:
+--      'a user needs an email or a phone number (or both)'.
+--   3. An email or phone that is already registered gets a clear error instead of the
+--      raw UNIQUE violation.
+--   4. The row is inserted; the triggers lower-case the email and turn the phone into
+--      E.164, and the table CHECKs (email format, phone format, ck_users_contact) run as
+--      a last line of defence. New users start PENDING for both verifications;
+--      compliance verifies them later (ADR 0019).
+-- The whole procedure runs inside the caller's transaction: if any step fails, no user
+-- is created.
+CREATE PROCEDURE register_user(
+    p_first_name         VARCHAR,
+    p_surname            VARCHAR,
+    p_email              VARCHAR,
+    p_phone              VARCHAR,
+    p_password_hash      VARCHAR,
+    p_id_document_number VARCHAR     DEFAULT NULL,
+    p_street             VARCHAR     DEFAULT NULL,
+    p_city               VARCHAR     DEFAULT NULL,
+    p_postcode           VARCHAR     DEFAULT NULL,
+    p_at                 TIMESTAMPTZ DEFAULT NULL,
+    INOUT p_user_id      INTEGER     DEFAULT NULL)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_email VARCHAR := NULLIF(btrim(p_email), '');
+    v_phone VARCHAR := NULLIF(btrim(p_phone), '');
+    v_constraint TEXT;
+BEGIN
+    IF v_email IS NULL AND v_phone IS NULL THEN
+        RAISE EXCEPTION 'a user needs an email or a phone number (or both)'
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    INSERT INTO users (first_name, surname, email, phone, password_hash, id_document_number,
+                       street, city, postcode, registered_at)
+    VALUES (p_first_name, p_surname, v_email, v_phone, p_password_hash, p_id_document_number,
+            p_street, p_city, p_postcode, coalesce(p_at, clock_timestamp()))
+    RETURNING user_id INTO p_user_id;
+EXCEPTION
+    WHEN unique_violation THEN
+        GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+        IF v_constraint = 'users_email_key' THEN
+            RAISE EXCEPTION 'email % is already registered', lower(v_email) USING ERRCODE = 'unique_violation';
+        ELSIF v_constraint = 'users_phone_key' THEN
+            RAISE EXCEPTION 'phone number % is already registered', v_phone USING ERRCODE = 'unique_violation';
+        END IF;
+        RAISE;
+END;
+$$;
+
+-- =====================================================================
 -- Accounts
 -- =====================================================================
 

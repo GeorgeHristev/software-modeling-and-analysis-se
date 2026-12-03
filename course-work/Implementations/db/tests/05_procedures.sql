@@ -140,3 +140,38 @@ SELECT tests.expect_none('definitions', 'every foreign key column is indexed',
     $$SELECT c.conrelid::regclass, c.conname FROM pg_constraint c
       WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace
         AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1])$$);
+
+-- ---------------------------------------------------------------- register_user (ADR 0020)
+
+SELECT tests.expect_error('register_user', 'no email and no phone is refused',
+    $$CALL register_user('A', 'B', NULL, NULL, 'x')$$, 'a user needs an email or a phone number (or both)');
+SELECT tests.expect_error('register_user', 'blank email and blank phone count as missing',
+    $$CALL register_user('A', 'B', '   ', '', 'x')$$, 'a user needs an email or a phone number (or both)');
+SELECT tests.expect_ok   ('register_user', 'email only',
+    $$CALL register_user('A', 'B', 'reg.email@tests.example.com', NULL, 'x')$$);
+SELECT tests.expect_ok   ('register_user', 'phone only',
+    $$CALL register_user('A', 'B', NULL, '0877 123 456', 'x')$$);
+SELECT tests.expect_ok   ('register_user', 'email and phone',
+    $$CALL register_user('A', 'B', 'reg.both@tests.example.com', '+44 7700 900 123', 'x')$$);
+SELECT tests.expect_true ('register_user', 'stored normalised, PENDING, not a market maker',
+    $$SELECT email = 'reg.both@tests.example.com' AND phone = '+447700900123'
+         AND id_verification_state_id = lookup_verification_state('PENDING')
+         AND phone_verification_state_id = lookup_verification_state('PENDING')
+         AND NOT is_market_maker
+      FROM users WHERE email = 'reg.both@tests.example.com'$$);
+SELECT tests.expect_ok   ('register_user', 'returns the new user id',
+    $sql$DO $d$ DECLARE v INTEGER; BEGIN
+        CALL register_user('A', 'B', 'reg.id@tests.example.com', NULL, 'x', NULL, NULL, NULL, NULL, NULL, v);
+        IF v IS NULL OR NOT EXISTS (SELECT 1 FROM users WHERE user_id = v AND email = 'reg.id@tests.example.com') THEN
+            RAISE EXCEPTION 'no id returned';
+        END IF;
+      END $d$ $sql$);
+SELECT tests.expect_error('register_user', 'duplicate email (any case) gets a clear error',
+    $$CALL register_user('A', 'B', 'REG.Email@tests.example.com', NULL, 'x')$$,
+    'email reg.email@tests.example.com is already registered');
+SELECT tests.expect_error('register_user', 'duplicate phone (other spelling) gets a clear error',
+    $$CALL register_user('A', 'B', NULL, '+359877123456', 'x')$$, 'phone number % is already registered');
+SELECT tests.expect_error('register_user', 'invalid email still refused by the CHECK',
+    $$CALL register_user('A', 'B', 'not-an-email', NULL, 'x')$$, '%users_email_check%');
+SELECT tests.expect_true ('register_user', 'failed registrations wrote nothing',
+    $$SELECT NOT EXISTS (SELECT 1 FROM users WHERE email = 'not-an-email' OR (email IS NULL AND phone IS NULL))$$);
