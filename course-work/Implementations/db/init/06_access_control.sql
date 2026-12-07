@@ -202,6 +202,10 @@ $$;
 -- Privileges
 -- =====================================================================
 
+-- Only these roles may use schema public. A new database grants USAGE to PUBLIC (every
+-- role); reset-db.sh recreates the schema without it. Revoking makes both builds equal,
+-- and other roles (the reporting login, 08_dw_schema.sql) see nothing here.
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO app_admin, app_service, app_staff, app_compliance;
 
 GRANT ALL ON ALL TABLES    IN SCHEMA public TO app_admin;

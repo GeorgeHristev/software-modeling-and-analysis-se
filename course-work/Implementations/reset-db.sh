@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Rebuilds the database from db/init/*.sql: drops every table, function and procedure,
-# then runs the init scripts again in order. ALL DATA IS LOST.
-# Roles (users) are server-wide and survive; 03_access_control.sql reuses them.
+# Rebuilds the database from db/init/*.sql: drops every table, function and procedure
+# (schemas public and dw), then runs the init scripts again in order: OLTP schema ->
+# sample data -> data warehouse (filled by its first refresh). ALL DATA IS LOST.
+# Roles (users) are server-wide and survive; 06_access_control.sql and 08_dw_schema.sql reuse them.
 #
 # Usage (from the host):  ./reset-db.sh
 set -euo pipefail
@@ -19,8 +20,8 @@ psql_in_container() {
         'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' psql "$@"
 }
 
-echo "Dropping schema public..."
-psql_in_container -c 'SET client_min_messages = warning; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+echo "Dropping schemas dw and public..."
+psql_in_container -c 'SET client_min_messages = warning; DROP SCHEMA IF EXISTS dw CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
 
 for f in db/init/*.sql; do
     echo "Running $f"
