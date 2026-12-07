@@ -19,11 +19,14 @@ seeded is described in `SEEDING.md`; installation and running are in `README.md`
 | `db/init/05_procedures.sql` | Stored procedures (the only write path for the app) |
 | `db/init/06_access_control.sql` | Roles, change-request table and procedures, permissions, lock-down |
 | `db/init/07_sample_data.sql` | Deterministic 15-month simulation (see `SEEDING.md`) |
+| `db/init/08_dw_schema.sql` | Data warehouse schema `dw`: dimensions, facts, views, reporting login (see `DATA_WAREHOUSE.md`) |
+| `db/init/09_dw_etl.sql` | `dw.refresh_warehouse()` and its first run |
 | `db/tests/0*.sql` | Tests per area; `db/tests/lib/` holds the shared prelude, fixture and report |
 | `reset-db.sh` | Rebuilds the database from `db/init/` (deletes all data) |
 | `test-db.sh` | Runs `db/tests/` and the concurrency test from the host |
-| `docs/adr/` | Architecture decision records (ADR 0001–0020) |
+| `docs/adr/` | Architecture decision records (ADR 0001–0026) |
 | `SEEDING.md` | How the sample data is generated and what it contains |
+| `DATA_WAREHOUSE.md` | The data warehouse |
 
 ## Type mapping
 
@@ -376,10 +379,12 @@ CALL approve_change(4, 'Checked');
 | `app_service` | no | — | Group: **the application role**; writes money and state through procedures only |
 | `app_staff` | no | — | Group: employees; read only, writes need approval |
 | `app_compliance` | no | — | Group: compliance officers; read, set verification states, freeze / unfreeze ([ADR 0019](docs/adr/0019-compliance-role.md)) |
+| `app_report` | no | — | Group: reporting; `SELECT` on schema `dw` only, no USAGE on `public` ([ADR 0021](docs/adr/0021-warehouse-schema-in-same-database.md)) |
 | `$POSTGRES_USER` (default `trading212`) | yes | `app_admin` | The admin (also the database superuser; owns the SECURITY DEFINER procedures) |
 | `t212_service` | yes | `app_service` | Service login, password `T212_SERVICE_PASSWORD` |
-| `t212_staff` | yes | `app_staff` | Staff login, password `T212_STAFF_PASSWORD` — also the read-only login for Power BI |
+| `t212_staff` | yes | `app_staff` | Staff login, password `T212_STAFF_PASSWORD`; can also read `dw` |
 | `t212_compliance` | yes | `app_compliance` | Compliance login, password `T212_COMPLIANCE_PASSWORD` |
+| `t212_report` | yes | `app_report` | Power BI login, password `T212_REPORT_PASSWORD`; sees only the warehouse |
 
 Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
 
@@ -400,6 +405,10 @@ Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
 | `approve_change` / `reject_change` | yes | no | no | no |
 | Bound by triggers and constraints | yes | yes | yes | yes |
 
+- USAGE on schema `public` is revoked from `PUBLIC` and granted to the four roles above
+  (`app_report` has none). The warehouse schema `dw`: `SELECT` for `app_staff` and
+  `app_report`, everything for `app_admin`, nothing for service and compliance;
+  `dw.refresh_warehouse()` is admin only (see `DATA_WAREHOUSE.md`).
 - `EXECUTE` on every procedure (and `lock_account`) is revoked from `PUBLIC` and granted as shown.
 - `ALTER DEFAULT PRIVILEGES` gives tables created later the default rights.
 - `approve_change` / `reject_change` also check `pg_has_role(session_user, 'app_admin', 'MEMBER')`.
@@ -458,6 +467,7 @@ one file.
 | `04_functions.sql` | 38 | Balance, reservations, holdings and remaining quantity on a hand-built scenario; current state; candle buckets (weeks, quarters, DST); `build_candles` OHLC/volume per interval, upsert, partial windows |
 | `05_procedures.sql` | 51 | Every procedure: success and failure (incl. `register_user`: email only, phone only, both, neither, blanks, duplicates); SECURITY DEFINER + search_path; all FKs RESTRICT and indexed |
 | `06_access_control.sql` | 60 | Service lock-down (no direct writes incl. users, procedures work, column grants), compliance rights, staff read-only, approval flow |
+| `07_data_warehouse.sql` | 55 | Warehouse against the OLTP tables: counts, sums, daily balances = `get_balance`, unknown and role-playing members, candles vs trades, `dim_date` / `dim_time`, UTC keys, idempotent refresh, access |
 | concurrency (in `test-db.sh`) | 1 | Two sessions buy 800 on an account with 1000 at once: exactly one succeeds |
 
 Role tests use `SET SESSION AUTHORIZATION`, so permissions are tested for real.
