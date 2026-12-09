@@ -1,0 +1,163 @@
+table fact_transaction
+	lineageTag: 0139b4e3-1e4e-4d1e-a2a2-faa74e467de1
+
+	measure Orders = CALCULATE(COUNTROWS(fact_transaction), dim_transaction_type[type_code] IN {"BUY", "SELL"})
+		formatString: #,0
+		displayFolder: Orders & cash
+		lineageTag: afc3f586-2da4-51e5-a095-2c145ddd7b6f
+
+	measure 'Fill Rate' = DIVIDE(CALCULATE([Orders], dim_transaction_state[state_name] = "FILLED"), [Orders])
+		formatString: 0.0%
+		displayFolder: Orders & cash
+		lineageTag: a1e325b8-e14b-57b0-92c9-316414c50a9d
+
+	measure Deposits = CALCULATE(SUM(fact_transaction[amount]), dim_transaction_type[type_code] = "DEPOSIT", dim_transaction_state[state_name] = "FILLED")
+		formatString: #,0.00
+		displayFolder: Orders & cash
+		lineageTag: fe43518f-a646-551c-9df5-08e52751091d
+
+	measure Withdrawals = CALCULATE(SUM(fact_transaction[amount]), dim_transaction_type[type_code] = "WITHDRAW", dim_transaction_state[state_name] = "FILLED")
+		formatString: #,0.00
+		displayFolder: Orders & cash
+		lineageTag: a34925bf-58ed-50e2-a7a4-5e47b7469a68
+
+	measure 'Net Deposits' = [Deposits] - [Withdrawals]
+		formatString: #,0.00
+		displayFolder: Orders & cash
+		lineageTag: aad84eb5-66a3-5b7b-a572-b3455aaf8d4e
+
+	column transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 84387cda-f88c-474d-9296-c60ccb84c01b
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a8939254-c79f-4458-998e-3c53fd9b6eb6
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7cc6b4ea-7b30-418a-a36e-975143ec5b03
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: adaade5b-cbb0-496e-945f-5ea8e7e2f6a5
+		summarizeBy: none
+		sourceColumn: account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5cd0a173-1dc9-44df-a04a-9405f2495a75
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_type_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2d4dd918-148b-4889-8b48-10a256dcc330
+		summarizeBy: none
+		sourceColumn: transaction_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_state_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c60fba7-3182-43a2-adb6-b5257158c227
+		summarizeBy: none
+		sourceColumn: transaction_state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column requested_quantity
+		dataType: double
+		formatString: #,0.00####
+		lineageTag: f9c8ff54-9718-46df-86b3-435a8157606b
+		summarizeBy: sum
+		sourceColumn: requested_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column limit_price
+		dataType: double
+		formatString: #,0.00##
+		isHidden
+		lineageTag: 67018437-1ba4-4f4a-9031-69295350e5ae
+		summarizeBy: sum
+		sourceColumn: limit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5bcf40d6-7e10-4a28-b832-d40047143326
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column filled_quantity
+		dataType: double
+		formatString: #,0.00####
+		lineageTag: bc0691bd-8a24-42fb-9c48-9e0cda5102ca
+		summarizeBy: sum
+		sourceColumn: filled_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column filled_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d47051df-346f-48f3-b1f0-d72486cd4da3
+		summarizeBy: sum
+		sourceColumn: filled_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column fill_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 01f1a49b-35cb-4265-9196-23e1e89b9002
+		summarizeBy: sum
+		sourceColumn: fill_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_transaction = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_fact_transaction = Source{[Schema="dw",Item="fact_transaction"]}[Data]
+				in
+				    dw_fact_transaction
+
+	annotation PBI_ResultType = Table
+

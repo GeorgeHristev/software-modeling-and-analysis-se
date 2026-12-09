@@ -7,32 +7,25 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["dw v_previous_account_state","dw v_buyer_account","dw v_seller_account","dw dim_account","dw dim_asset","dw dim_account_state","dw dim_candle_interval","dw dim_date","dw dim_time","dw dim_transaction_state","dw dim_transaction_type","dw fact_account_state_change","dw fact_candle","dw fact_daily_balance","dw fact_transaction","dw fact_trade"]
+annotation PBI_QueryOrder = ["dim_account","dim_asset","dim_account_state","dim_candle_interval","dim_date","dim_time","dim_transaction_state","dim_transaction_type","fact_account_state_change","fact_candle","fact_daily_balance","fact_transaction","fact_trade"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
-ref table 'dw v_previous_account_state'
-ref table 'dw v_buyer_account'
-ref table 'dw v_seller_account'
-ref table 'dw dim_account'
-ref table DateTableTemplate_0db53006-3a43-4bc7-945a-8e5e64508169
-ref table LocalDateTable_b2a95d0b-71c5-4f2d-91ac-f0c4812687ef
-ref table 'dw dim_asset'
-ref table 'dw dim_account_state'
-ref table 'dw dim_candle_interval'
-ref table 'dw dim_date'
-ref table LocalDateTable_b50571dc-fcad-441d-af8d-69cb5419ff5c
-ref table 'dw dim_time'
-ref table 'dw dim_transaction_state'
-ref table 'dw dim_transaction_type'
-ref table 'dw fact_account_state_change'
-ref table LocalDateTable_9520c468-abc0-4f52-b3df-f8d1f2d28fc5
-ref table 'dw fact_candle'
-ref table 'dw fact_daily_balance'
-ref table 'dw fact_transaction'
-ref table 'dw fact_trade'
+ref table dim_account
+ref table dim_asset
+ref table dim_account_state
+ref table dim_candle_interval
+ref table dim_date
+ref table dim_time
+ref table dim_transaction_state
+ref table dim_transaction_type
+ref table fact_account_state_change
+ref table fact_candle
+ref table fact_daily_balance
+ref table fact_transaction
+ref table fact_trade
 
 ref cultureInfo en-US
 

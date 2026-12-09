@@ -1,0 +1,163 @@
+table fact_trade
+	lineageTag: d54523fe-71a2-48dc-8586-c7370000b558
+
+	measure 'Trade Value' = SUM(fact_trade[trade_value])
+		formatString: #,0.00
+		displayFolder: Trading
+		lineageTag: a35c1953-393d-57b1-a095-1ffce9f33f4b
+
+	measure 'Shares Traded' = SUM(fact_trade[quantity])
+		formatString: #,0.00####
+		displayFolder: Trading
+		lineageTag: 9c152239-4990-53f6-8fbf-a69ce1994fae
+
+	measure Trades = COUNTROWS(fact_trade)
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: d4e9fc5a-0106-552b-ac79-ba48b26c67df
+
+	measure 'Avg Fill Price' = DIVIDE([Trade Value], [Shares Traded])
+		formatString: #,0.00##
+		displayFolder: Trading
+		lineageTag: 741fa0eb-ab87-5a6e-a179-107f83a246ce
+
+	measure 'Avg Seconds to Fill' = AVERAGE(fact_trade[seconds_to_fill])
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: 8f634d5c-014a-5b87-921e-fed359b1cd2e
+
+	measure 'Avg Hours to Fill' = DIVIDE([Avg Seconds to Fill], 3600)
+		formatString: #,0.0
+		displayFolder: Trading
+		lineageTag: 8293c97f-0ee1-5b6d-9ecd-8a87db75730f
+
+	measure 'Trade Value as Seller' = CALCULATE([Trade Value], USERELATIONSHIP(fact_trade[seller_account_key], dim_account[account_key]))
+		formatString: #,0.00
+		displayFolder: Trading
+		lineageTag: a8893b79-6550-50a4-89b2-695ae2a86e31
+
+	column match_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e9764a59-c68f-427d-93eb-4faa9f950f3b
+		summarizeBy: none
+		sourceColumn: match_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 891e49ce-9f8a-421e-a939-146ac1dac3fa
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcdae8c0-b53e-4085-9888-dddddff785cc
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6135b8f8-d364-4180-9d0e-f460be2c06bf
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buyer_account_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a1d54b9-39f5-446c-b3ba-8f11f1348a21
+		summarizeBy: none
+		sourceColumn: buyer_account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_account_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2e9eb70-d4ec-489a-8b5f-81172b7a77c5
+		summarizeBy: none
+		sourceColumn: seller_account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buy_transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c35cd609-6c75-4df5-8bbc-0416f7a5e9cb
+		summarizeBy: none
+		sourceColumn: buy_transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sell_transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c9cf7a2-234b-4197-ad9a-2666effafbfb
+		summarizeBy: none
+		sourceColumn: sell_transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: double
+		formatString: #,0.00####
+		lineageTag: 69362ad5-2c1b-4f03-97d0-20538f0e4fc0
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		formatString: #,0.00##
+		isHidden
+		lineageTag: 17ba5b07-1915-44da-bb28-007bf20a45c8
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column trade_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 503a1616-23ee-45f1-9f3f-ea7148688dc5
+		summarizeBy: sum
+		sourceColumn: trade_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column seconds_to_fill
+		dataType: int64
+		formatString: #,0
+		lineageTag: e67064ab-a807-4ea5-afbb-f2fe93e934b9
+		summarizeBy: sum
+		sourceColumn: seconds_to_fill
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_trade = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_fact_trade = Source{[Schema="dw",Item="fact_trade"]}[Data]
+				in
+				    dw_fact_trade
+
+	annotation PBI_ResultType = Table
+
