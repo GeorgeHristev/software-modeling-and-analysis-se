@@ -34,13 +34,14 @@ This project models its core as a relational database:
 Course requirements: diagrams (`CourseWork-Conceptual-diagram.drawio` — Chen,
 `CourseWork-Logical-Model-Diagram.drawio` — Crow's Foot), ≥ 1 stored procedure (16),
 ≥ 1 function (15), ≥ 1 trigger (12), populated with data; data warehouse with 5 fact
-tables and 8 dimensions; Power BI report (see below).
+tables and 8 dimensions; Power BI report with 4 pages and 26 visuals (see below).
 
 | Document | Contents |
 |---|---|
 | [`SCHEMA.md`](SCHEMA.md) | Every table, constraint, index, trigger, function, procedure, role and permission |
 | [`SEEDING.md`](SEEDING.md) | How the sample data is generated and what it contains |
 | [`DATA_WAREHOUSE.md`](DATA_WAREHOUSE.md) | The warehouse: grains, measures, unknown and role-playing members, ETL, refresh |
+| [`POWERBI.md`](POWERBI.md) | The Power BI report: model, measures, pages, check numbers |
 | [`docs/adr/`](docs/adr/README.md) | 26 architecture decision records (why things are the way they are) |
 
 ## Installation (Windows + WSL 2)
@@ -173,61 +174,25 @@ Permissions → Encrypt connections*. The traffic never leaves the machine; noth
 needs to change. (Proper alternative: enable `ssl = on` in the container with a certificate
 Windows trusts.)
 
-### 3. Load and relate
+### 3. Open the report
 
-Load the 13 tables (`dw.dim_*`, `dw.fact_*`) and the 3 views `dw.v_buyer_account`,
-`dw.v_seller_account`, `dw.v_previous_account_state`. In *Model view*, delete any
-relationships Power BI guessed and create these (all many-to-one, single direction):
+The finished report is a Power BI Project in `powerbi/`: open
+`powerbi/trading212_powerbi_report.pbip` and click **Refresh** (credentials as above). The
+model (relationships, date table, 18 measures) is already set up; details, measure types
+and check numbers are in [`POWERBI.md`](POWERBI.md). Save as `.pbix` for an offline copy.
 
-| From (many) | To (one) |
-|---|---|
-| `fact_trade[date_key]`, `fact_transaction[date_key]`, `fact_account_state_change[date_key]`, `fact_candle[date_key]`, `fact_daily_balance[date_key]` | `dim_date[date_key]` |
-| `fact_trade[time_key]`, `fact_transaction[time_key]`, `fact_account_state_change[time_key]`, `fact_candle[time_key]` | `dim_time[time_key]` |
-| `fact_trade[asset_key]`, `fact_transaction[asset_key]`, `fact_candle[asset_key]` | `dim_asset[asset_key]` |
-| `fact_transaction[account_key]`, `fact_account_state_change[account_key]`, `fact_daily_balance[account_key]` | `dim_account[account_key]` |
-| `fact_trade[buyer_account_key]` | `v_buyer_account[buyer_account_key]` |
-| `fact_trade[seller_account_key]` | `v_seller_account[seller_account_key]` |
-| `fact_transaction[transaction_type_key]` | `dim_transaction_type[transaction_type_key]` |
-| `fact_transaction[transaction_state_key]` | `dim_transaction_state[transaction_state_key]` |
-| `fact_account_state_change[account_state_key]` | `dim_account_state[account_state_key]` |
-| `fact_account_state_change[previous_state_key]` | `v_previous_account_state[previous_state_key]` |
-| `fact_candle[interval_key]` | `dim_candle_interval[interval_key]` |
+| Page | Visuals | Questions |
+|---|---|---|
+| 1. Trading overview | date / asset type / account type slicers; cards Trade value, Trades, Fill rate, Avg hours to fill; trade value per month by asset type (line); top 10 assets (bar); orders by state (donut) | how much is traded, in what, and what happens to orders |
+| 2. Accounts & money (customers only) | cards Net deposits, Cash balance, Accounts opened; deposits vs withdrawals per month; accounts opened per month by type; freeze / closure reasons; month-end cash (line) | money flows, growth, compliance actions |
+| 3. Prices (1-day candles) | asset slicer (Bitcoin); daily close price (line) over daily volume (column) | price history of one asset |
+| 4. Trading mix (bonus) | matrix asset type × buyer account type; trades by hour of day | who trades what, and when |
 
-(Instead of the two account views you can relate `fact_trade` to `dim_account` twice: the
-buyer relationship active, the seller one inactive, used with `USERELATIONSHIP` in a measure.)
+![Trading overview](docs/img/powerbi-page1.png)
+![Accounts & money](docs/img/powerbi-page2.png)
+![Prices](docs/img/powerbi-page3.png)
 
-Then: mark `dim_date` as the date table (`full_date`), sort `month_name` by `month`, hide
-the `*_key` columns. Dates and times are UTC.
-
-Measures used below:
-
-```dax
-Trade value     = SUM ( fact_trade[trade_value] )
-Orders          = COUNTROWS ( fact_transaction )
-Net deposits    = SUM ( fact_daily_balance[deposits] ) - SUM ( fact_daily_balance[withdrawals] )
-Cash on platform = CALCULATE ( SUM ( fact_daily_balance[cash_balance] ), LASTDATE ( dim_date[full_date] ) )
-Avg fill price  = DIVIDE ( SUM ( fact_trade[trade_value] ), SUM ( fact_trade[quantity] ) )
-Avg minutes to fill = AVERAGE ( fact_trade[seconds_to_fill] ) / 60
-```
-
-`cash_balance` is semi-additive (never sum it over days) and prices are non-additive; see
-`DATA_WAREHOUSE.md`.
-
-### 4. Suggested report
-
-| # | Visual | Fields | Answers |
-|---|---|---|---|
-| 1 | Line chart | X: `dim_date` year / month · Y: *Trade value* · Legend: `dim_asset[asset_type]` | Trading value per month by asset type |
-| 2 | Bar chart | `dim_asset[asset_name]` · *Trade value* · Top N filter = 10 | Top 10 assets by trade value |
-| 3 | Donut | Legend: `dim_transaction_state[state_name]` · *Orders* · filter `dim_transaction_type[type_code]` in BUY, SELL | Share of orders filled, partly filled, pending, cancelled, rejected |
-| 4 | Clustered column | X: `dim_date` month · *Net deposits* · Legend: `dim_account[currency]` | Net deposits per month by currency |
-| 5 | Stacked bar | `fact_account_state_change[reason]` · count · Legend: `dim_account_state[state_name]` · filter state in FROZEN, CLOSED | Why accounts are frozen or closed |
-| 6 | Line chart (or a candlestick custom visual) | X: `dim_date[full_date]` · `fact_candle` close (and open / high / low) · filter `dim_candle_interval[label]` = '1 day' · slicer `dim_asset[asset_name]` | Price history of one asset |
-| 7 | Line + cards | *Cash on platform* by month; cards: *Trade value*, *Orders*, *Avg minutes to fill*, `DISTINCTCOUNT(dim_account[user_id])` | Money held over time and headline figures |
-
-Exclude the market maker ("Liquidity Desk", the platform's own counterparty) with a page
-filter `v_buyer_account[buyer_is_market_maker] = False` or `dim_account[is_market_maker] = False`
-where customer behaviour is the point.
+*(Screenshots: take them in Power BI Desktop after a refresh and save them under `docs/img/`.)*
 
 ## Project structure
 
@@ -236,7 +201,8 @@ course-work/Implementations/
 ├── README.md, SCHEMA.md, SEEDING.md
 ├── CourseWork-Conceptual-diagram.drawio      Chen
 ├── CourseWork-Logical-Model-Diagram.drawio   Crow's Foot
-├── DATA_WAREHOUSE.md
+├── DATA_WAREHOUSE.md, POWERBI.md
+├── powerbi/                                  Power BI Project (.pbip: TMDL model + PBIR report)
 ├── docker-compose.yml, .env.example
 ├── reset-db.sh, test-db.sh
 ├── db/init/        01_schema … 07_sample_data, 08_dw_schema, 09_dw_etl  (run in order)

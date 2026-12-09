@@ -92,7 +92,7 @@ Power BI allows only one active relationship between two tables. Either relate t
 role as inactive and use `USERELATIONSHIP` in a measure, or load the views
 `dw.v_buyer_account`, `dw.v_seller_account` and `dw.v_previous_account_state` as separate
 tables (each with a readable label such as `#42 INVEST EUR (Sofia)`), so every relationship
-is active.
+is active. The report in `powerbi/` uses the first way (see `POWERBI.md`).
 
 ### Unknown members (ADR 0024)
 - `dim_asset` 0 = 'N/A': deposits and withdrawals have no asset.
