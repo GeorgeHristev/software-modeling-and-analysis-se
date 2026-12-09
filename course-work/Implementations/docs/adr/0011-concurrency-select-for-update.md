@@ -18,7 +18,7 @@ overspending the account.
   snapshot.
 
 ## Consequences
-- Proven by the concurrency test in `test-db.sh`: two sessions each buy 800 on an account
+- Proven by the concurrency test in `scripts/test-db.sh`: two sessions each buy 800 on an account
   with 1000; exactly one succeeds. Without the lock both succeed (checked by hand).
 - Orders for **different** accounts do not block each other.
 

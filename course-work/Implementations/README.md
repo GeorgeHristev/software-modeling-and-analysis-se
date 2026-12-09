@@ -31,17 +31,18 @@ This project models its core as a relational database:
   account state changes, candles, daily balances) and 8 dimensions, reloaded by
   `dw.refresh_warehouse()`, read by Power BI through a login that sees only `dw`.
 
-Course requirements: diagrams (`CourseWork-Conceptual-diagram.drawio` — Chen,
-`CourseWork-Logical-Model-Diagram.drawio` — Crow's Foot), ≥ 1 stored procedure (16),
+Course requirements: diagrams (`diagrams/CourseWork-Conceptual-diagram.drawio` — Chen,
+`diagrams/CourseWork-Logical-Model-Diagram.drawio` — Crow's Foot,
+`diagrams/CourseWork-DataWarehouse-Diagram.drawio` — UML), ≥ 1 stored procedure (16),
 ≥ 1 function (15), ≥ 1 trigger (12), populated with data; data warehouse with 5 fact
 tables and 8 dimensions; Power BI report with 4 pages and 26 visuals (see below).
 
 | Document | Contents |
 |---|---|
-| [`SCHEMA.md`](SCHEMA.md) | Every table, constraint, index, trigger, function, procedure, role and permission |
-| [`SEEDING.md`](SEEDING.md) | How the sample data is generated and what it contains |
-| [`DATA_WAREHOUSE.md`](DATA_WAREHOUSE.md) | The warehouse: grains, measures, unknown and role-playing members, ETL, refresh |
-| [`POWERBI.md`](POWERBI.md) | The Power BI report: model, measures, pages, check numbers |
+| [`docs/SCHEMA.md`](docs/SCHEMA.md) | Every table, constraint, index, trigger, function, procedure, role and permission |
+| [`docs/SEEDING.md`](docs/SEEDING.md) | How the sample data is generated and what it contains |
+| [`docs/DATA_WAREHOUSE.md`](docs/DATA_WAREHOUSE.md) | The warehouse: grains, measures, unknown and role-playing members, ETL, refresh |
+| [`docs/POWERBI.md`](docs/POWERBI.md) | The Power BI report: model, measures, pages, check numbers |
 | [`docs/adr/`](docs/adr/README.md) | 26 architecture decision records (why things are the way they are) |
 
 ## Installation (Windows + WSL 2)
@@ -63,7 +64,7 @@ about 25 seconds). This only happens when `pgdata/` is empty.
 
 > **Upgrading an existing `.env`:** the warehouse added `T212_REPORT_PASSWORD`. Add it to
 > `.env`, then `docker-compose up -d` (recreates the container, data is kept) and
-> `./reset-db.sh`. With docker-compose 1.29 the recreate can fail with
+> `./scripts/reset-db.sh`. With docker-compose 1.29 the recreate can fail with
 > `KeyError: 'ContainerConfig'`; then `docker rm` the renamed old container
 > (`docker ps -a`, `<id>_trading212-db`) and run `docker-compose up -d` again.
 
@@ -76,12 +77,12 @@ about 25 seconds). This only happens when `pgdata/` is empty.
 ## Running
 
 ```bash
-./reset-db.sh     # rebuild the database and the warehouse from db/init/ (ALL DATA IS LOST, ~25 s)
-./test-db.sh      # all tests; PASS/FAIL per test; exit code 0 = all passed
-./test-db.sh 07   # only db/tests/07_*.sql (the warehouse)
+./scripts/reset-db.sh     # rebuild the database and the warehouse from db/init/ (ALL DATA IS LOST, ~25 s)
+./scripts/test-db.sh      # all tests; PASS/FAIL per test; exit code 0 = all passed
+./scripts/test-db.sh 07   # only db/tests/07_*.sql (the warehouse)
 ```
 
-`test-db.sh` runs 335 SQL tests (each file in a transaction that is rolled back, so the
+`scripts/test-db.sh` runs 335 SQL tests (each file in a transaction that is rolled back, so the
 data is unchanged; 55 of them reconcile the warehouse with the OLTP tables) and a
 concurrency test with two simultaneous sessions in a throw-away database.
 
@@ -128,7 +129,7 @@ for f in db/init/*.sql; do psql -X -q -v ON_ERROR_STOP=1 -1 -d trading212 -f "$f
 | `t212_staff` | employee | reads (incl. the warehouse); asks for changes with `request_change` (an admin approves) |
 | `t212_report` | reporting (Power BI) | reads the warehouse schema `dw` only; nothing else is visible |
 
-Passwords are in `.env`. See `SCHEMA.md` → Access control for the full permission table.
+Passwords are in `.env`. See `docs/SCHEMA.md` → Access control for the full permission table.
 
 ## Power BI
 
@@ -179,7 +180,7 @@ Windows trusts.)
 The finished report is a Power BI Project in `powerbi/`: open
 `powerbi/trading212_powerbi_report.pbip` and click **Refresh** (credentials as above). The
 model (relationships, date table, 18 measures) is already set up; details, measure types
-and check numbers are in [`POWERBI.md`](POWERBI.md). Save as `.pbix` for an offline copy.
+and check numbers are in [`docs/POWERBI.md`](docs/POWERBI.md). Save as `.pbix` for an offline copy.
 
 | Page | Visuals | Questions |
 |---|---|---|
@@ -198,16 +199,24 @@ and check numbers are in [`POWERBI.md`](POWERBI.md). Save as `.pbix` for an offl
 
 ```
 course-work/Implementations/
-├── README.md, SCHEMA.md, SEEDING.md
-├── CourseWork-Conceptual-diagram.drawio      Chen
-├── CourseWork-Logical-Model-Diagram.drawio   Crow's Foot
-├── DATA_WAREHOUSE.md, POWERBI.md
-├── powerbi/                                  Power BI Project (.pbip: TMDL model + PBIR report)
-├── docker-compose.yml, .env.example
-├── reset-db.sh, test-db.sh
-├── db/init/        01_schema … 07_sample_data, 08_dw_schema, 09_dw_etl  (run in order)
-├── db/tests/       01_seed_data … 07_data_warehouse, lib/ (prelude, fixture, report)
-└── docs/adr/       0001 … 0026
+├── README.md                     this file
+├── docker-compose.yml            PostgreSQL 17 container (trading212-db)
+├── .env.example                  settings template → copy to .env (gitignored)
+├── diagrams/
+│   ├── CourseWork-Conceptual-diagram.drawio      conceptual model (Chen) + logical page
+│   ├── CourseWork-Logical-Model-Diagram.drawio   logical model (Crow's Foot) + Chen page
+│   └── CourseWork-DataWarehouse-Diagram.drawio   data warehouse (UML)
+├── db/
+│   ├── init/      01_schema … 07_sample_data, 08_dw_schema, 09_dw_etl  (run in order)
+│   └── tests/     01_seed_data … 07_data_warehouse, lib/ (prelude, fixture, report)
+├── scripts/
+│   ├── reset-db.sh               rebuild database + warehouse
+│   └── test-db.sh                run all tests
+├── powerbi/                      Power BI Project (.pbip: TMDL model + PBIR report)
+└── docs/
+    ├── SCHEMA.md, SEEDING.md, DATA_WAREHOUSE.md, POWERBI.md
+    ├── adr/                      0001 … 0026 architecture decision records
+    └── img/                      report screenshots
 ```
 
 ## Possible extensions

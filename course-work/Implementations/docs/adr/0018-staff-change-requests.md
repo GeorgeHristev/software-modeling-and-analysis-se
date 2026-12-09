@@ -24,7 +24,7 @@ change customer data with no second pair of eyes and no record of why.
   request can point at any table), so it has **no relationships** to other tables.
 - It is an administrative mechanism, not part of the trading domain, so it is **not on the
   conceptual (Chen) diagram**. The logical (Crow's Foot) diagram shows it as a separate table
-  with no relationship lines and a note explaining why. Documented in `SCHEMA.md`.
+  with no relationship lines and a note explaining why. Documented in `docs/SCHEMA.md`.
 
 ## Alternatives considered
 - **Give staff direct write access:** simple, no control or audit.

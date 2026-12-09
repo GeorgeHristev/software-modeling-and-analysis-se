@@ -1,7 +1,7 @@
 -- Trading 212 coursework database — data warehouse schema (PostgreSQL 17)
 --
 -- A star / constellation schema in its own schema `dw`, in the same database as the
--- OLTP tables (ADR 0021). Five fact tables share eight dimensions. See DATA_WAREHOUSE.md.
+-- OLTP tables (ADR 0021). Five fact tables share eight dimensions. See docs/DATA_WAREHOUSE.md.
 --
 --   * Surrogate keys everywhere; the OLTP ids are kept as ordinary columns.
 --   * SCD type 1: dw.refresh_warehouse() (09_dw_etl.sql) truncates and reloads

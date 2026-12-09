@@ -1,6 +1,6 @@
 -- Trading 212 coursework database — test prelude
 --
--- test-db.sh sends every test file as: lib/begin.sql + lib/fixture.sql + <file> + lib/end.sql
+-- scripts/test-db.sh sends every test file as: lib/begin.sql + lib/fixture.sql + <file> + lib/end.sql
 -- Everything runs in one transaction that is rolled back by lib/end.sql, so the
 -- database (and its sample data) is unchanged.
 

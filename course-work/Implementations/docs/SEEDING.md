@@ -17,7 +17,7 @@ Init files live in `db/init/` and run in file-name order.
 ## When seeders run
 
 - **Automatically:** on `docker-compose up -d`, but **only when `pgdata/` is empty**.
-- **Rebuild:** `./reset-db.sh` drops everything and runs all `db/init/*.sql` files again
+- **Rebuild:** `./scripts/reset-db.sh` drops everything and runs all `db/init/*.sql` files again
   (about 20 seconds). **All data is lost.**
 - **One file by hand:**
 
@@ -29,7 +29,7 @@ Init files live in `db/init/` and run in file-name order.
   `-1` runs the whole file in one transaction, so a failing file changes nothing.
 
 Seeders are not re-runnable on their own (lookup names and asset names are `UNIQUE`);
-use `./reset-db.sh`.
+use `./scripts/reset-db.sh`.
 
 ## Rules every seeder follows
 
@@ -57,7 +57,7 @@ use `./reset-db.sh`.
    price, a daily volatility and a popularity weight.
 2. **Prices.** A daily geometric random walk per asset (normal steps scaled by its
    volatility, small upward drift). Intraday prices add ±0.2 % noise.
-3. **Users (1 + 90).** The market maker "Liquidity Desk" ([ADR 0016](docs/adr/0016-market-maker.md))
+3. **Users (1 + 90).** The market maker "Liquidity Desk" ([ADR 0016](adr/0016-market-maker.md))
    and 90 customers: ~55 % Bulgarian (Cyrillic names, Bulgarian cities, phones typed as
    `0888 123 456`, EUR), ~28 % UK (GBP), ~12 % Germany/Italy/Spain/Czechia (EUR), ~5 % US
    (USD). 12 sign up in September 2025, the rest spread over the period with growth

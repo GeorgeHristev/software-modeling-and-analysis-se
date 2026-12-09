@@ -9,14 +9,14 @@ warehouse needs to read every OLTP table and must be easy to rebuild with the re
 
 ## Decision
 - The warehouse is schema `dw` in the same database (`db/init/08_dw_schema.sql`).
-- It is a constellation: five fact tables share eight dimensions (see `DATA_WAREHOUSE.md`).
+- It is a constellation: five fact tables share eight dimensions (see `docs/DATA_WAREHOUSE.md`).
 - `dw.refresh_warehouse()` (`09_dw_etl.sql`) reads `public` with plain SQL, no copying
-  between servers, and `reset-db.sh` builds OLTP → sample data → warehouse in one run.
+  between servers, and `scripts/reset-db.sh` builds OLTP → sample data → warehouse in one run.
 - Power BI connects with its own login `t212_report` (`app_report`), which has USAGE on
   `dw` only, so its navigator lists nothing else. Staff may read `dw` as well; the
   application role (`app_service`) has no access.
 - `06_access_control.sql` revokes USAGE on `public` from `PUBLIC`, so a role must be
-  granted it explicitly (a fresh container and `reset-db.sh` now behave the same).
+  granted it explicitly (a fresh container and `scripts/reset-db.sh` now behave the same).
 
 ## Consequences
 - One container, one backup, one set of scripts; the ETL is ordinary SQL in a transaction.

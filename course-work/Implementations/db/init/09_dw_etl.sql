@@ -302,6 +302,6 @@ REVOKE EXECUTE ON PROCEDURE dw.refresh_warehouse() FROM PUBLIC;
 GRANT  EXECUTE ON PROCEDURE dw.refresh_warehouse() TO app_admin;
 
 -- =====================================================================
--- First load (reset-db.sh and a fresh container end with a filled warehouse)
+-- First load (scripts/reset-db.sh and a fresh container end with a filled warehouse)
 -- =====================================================================
 CALL dw.refresh_warehouse();

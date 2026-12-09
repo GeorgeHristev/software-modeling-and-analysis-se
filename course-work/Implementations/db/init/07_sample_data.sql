@@ -1,7 +1,7 @@
 -- Trading 212 coursework database — sample data (PostgreSQL 17)
 --
 -- A deterministic simulation of 15 months of activity (2025-09-01 .. 2026-11-30), rich
--- enough for the data warehouse and the Power BI report. See SEEDING.md.
+-- enough for the data warehouse and the Power BI report. See docs/SEEDING.md.
 --
 --   * setseed() makes every random() call repeatable: the same data on every run.
 --   * Accounts, history, transactions and fills are written only through the

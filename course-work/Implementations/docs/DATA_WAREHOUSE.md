@@ -4,7 +4,7 @@ The analytical side of the project: a star / constellation schema `dw` in the sa
 PostgreSQL database as the OLTP tables, reloaded from them by one procedure, and read by
 Power BI. Files: `db/init/08_dw_schema.sql` (tables, views, access) and
 `db/init/09_dw_etl.sql` (`dw.refresh_warehouse()`); tests in `db/tests/07_data_warehouse.sql`.
-Decisions: [ADR 0021–0026](docs/adr/README.md).
+Decisions: [ADR 0021–0026](adr/README.md).
 
 ## Purpose
 
@@ -129,7 +129,7 @@ identical tables (tested with an md5 checksum per table).
 ### Refreshing
 
 ```bash
-./reset-db.sh       # rebuilds everything; the warehouse is filled at the end
+./scripts/reset-db.sh       # rebuilds everything; the warehouse is filled at the end
 # or, after OLTP changes, only the warehouse (about 2–3 s):
 docker exec -it trading212-db psql -U trading212 -d trading212 -c 'CALL dw.refresh_warehouse();'
 ```
@@ -149,7 +149,7 @@ Then *Refresh* in Power BI. Only the admin may run the refresh.
 
 ## Tests
 
-`./test-db.sh 07` — 55 tests. It refreshes the warehouse inside the rolled-back transaction
+`./scripts/test-db.sh 07` — 55 tests. It refreshes the warehouse inside the rolled-back transaction
 (so the fixture and a small hand-worked scenario are included) and checks: row counts and sums
 against the OLTP tables; every account's last daily balance against `get_balance`; no gaps
 in the daily series; open / closed account ranges; no NULL fact keys and an FK on every

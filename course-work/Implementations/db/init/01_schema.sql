@@ -1,5 +1,5 @@
 -- Trading 212 coursework database — schema (PostgreSQL 17)
--- Source: CourseWork-Logical-Model-Diagram.drawio (Page-2), with the changes recorded in
+-- Source: diagrams/CourseWork-Logical-Model-Diagram.drawio (Page-2), with the changes recorded in
 -- docs/adr/. Tables, constraints, indexes and the lookup helper functions live here.
 -- Derived-value functions: 03_functions.sql. Triggers: 04_triggers.sql.
 -- Procedures: 05_procedures.sql. Roles and permissions: 06_access_control.sql.

@@ -1,8 +1,8 @@
 # Trading 212 Database — Reference
 
 PostgreSQL 17 implementation of the logical model in
-`CourseWork-Logical-Model-Diagram.drawio` (Page-2), with the changes recorded in the
-[architecture decision records](docs/adr/README.md). This file documents every table,
+`diagrams/CourseWork-Logical-Model-Diagram.drawio` (Page-2), with the changes recorded in the
+[architecture decision records](adr/README.md). This file documents every table,
 constraint, index, trigger, function, procedure, role and permission. How the data is
 seeded is described in `SEEDING.md`; installation and running are in `README.md`.
 
@@ -22,11 +22,13 @@ seeded is described in `SEEDING.md`; installation and running are in `README.md`
 | `db/init/08_dw_schema.sql` | Data warehouse schema `dw`: dimensions, facts, views, reporting login (see `DATA_WAREHOUSE.md`) |
 | `db/init/09_dw_etl.sql` | `dw.refresh_warehouse()` and its first run |
 | `db/tests/0*.sql` | Tests per area; `db/tests/lib/` holds the shared prelude, fixture and report |
-| `reset-db.sh` | Rebuilds the database from `db/init/` (deletes all data) |
-| `test-db.sh` | Runs `db/tests/` and the concurrency test from the host |
+| `scripts/reset-db.sh` | Rebuilds the database from `db/init/` (deletes all data) |
+| `scripts/test-db.sh` | Runs `db/tests/` and the concurrency test from the host |
 | `docs/adr/` | Architecture decision records (ADR 0001–0026) |
-| `SEEDING.md` | How the sample data is generated and what it contains |
-| `DATA_WAREHOUSE.md` | The data warehouse |
+| `docs/SEEDING.md` | How the sample data is generated and what it contains |
+| `docs/DATA_WAREHOUSE.md` | The data warehouse |
+| `docs/POWERBI.md`, `powerbi/` | The Power BI report |
+| `diagrams/` | Chen, Crow's Foot and data warehouse (UML) diagrams |
 
 ## Type mapping
 
@@ -36,7 +38,7 @@ The diagram uses SQL Server types. They are translated as follows:
 |---|---|---|
 | `INT` (PK) | `INTEGER GENERATED ALWAYS AS IDENTITY` | Ids are never typed by hand; rows come from the procedures |
 | `NVARCHAR(n)` | `VARCHAR(n)` | PostgreSQL stores text as UTF-8, so Cyrillic works without `N` |
-| `DATETIME2` | `TIMESTAMPTZ`, default `clock_timestamp()` | An exact moment; real statement time ([ADR 0007](docs/adr/0007-clock-timestamp-for-history.md)) |
+| `DATETIME2` | `TIMESTAMPTZ`, default `clock_timestamp()` | An exact moment; real statement time ([ADR 0007](adr/0007-clock-timestamp-for-history.md)) |
 | `DECIMAL(p,s)`, `CHAR(3)` | unchanged | |
 
 ## Tables
@@ -45,7 +47,7 @@ The diagram uses SQL Server types. They are translated as follows:
 
 Each has `<entity>_id INTEGER` identity as PK and `name VARCHAR(30) NOT NULL UNIQUE`
 (`time_units.name` is `VARCHAR(20)`), except `transaction_types`, which is keyed by a text
-code ([ADR 0005](docs/adr/0005-text-code-transaction-types.md)). Code never uses numeric
+code ([ADR 0005](adr/0005-text-code-transaction-types.md)). Code never uses numeric
 lookup ids: it calls the helpers below, which find the id through the unique index
 (`<table>_name_key`) and raise an error for an unknown name.
 
@@ -80,7 +82,7 @@ Lookup helpers (`01_schema.sql`, STABLE, case-insensitive): `lookup_verification
 | id_verification_state_id | INTEGER | NOT NULL, DEFAULT `lookup_verification_state('PENDING')`, FK → verification_states |
 | phone_verification_state_id | INTEGER | NOT NULL, DEFAULT PENDING (as above), FK → verification_states |
 | registered_at | TIMESTAMPTZ | NOT NULL, DEFAULT clock_timestamp() — **new** (new users per month) |
-| is_market_maker | BOOLEAN | NOT NULL, DEFAULT false — **new** ([ADR 0016](docs/adr/0016-market-maker.md)) |
+| is_market_maker | BOOLEAN | NOT NULL, DEFAULT false — **new** ([ADR 0016](adr/0016-market-maker.md)) |
 
 Table CHECK `ck_users_contact`: `email IS NOT NULL OR phone IS NOT NULL` — a user signs up
 with an email, a phone number or both. See [Registering a user](#registering-a-user) for
@@ -89,7 +91,7 @@ every layer that enforces it.
 #### Registering a user
 
 The rule "a user needs an email or a phone number (or both)" is enforced in three layers
-([ADR 0020](docs/adr/0020-register-user-procedure.md)). Each one alone would stop a user
+([ADR 0020](adr/0020-register-user-procedure.md)). Each one alone would stop a user
 without contact; together they give a clear message and cannot be bypassed.
 
 | # | Layer | Where | What it does when the rule is broken |
@@ -118,8 +120,8 @@ CALL register_user('Ivan', 'Petrov', NULL, '  ', '<hash>');
 
 ### accounts
 
-No balance column ([ADR 0004](docs/adr/0004-balance-computed-not-stored.md)) and no state
-column ([ADR 0003](docs/adr/0003-account-state-from-history.md)).
+No balance column ([ADR 0004](adr/0004-balance-computed-not-stored.md)) and no state
+column ([ADR 0003](adr/0003-account-state-from-history.md)).
 
 | Column | Type | Constraints |
 |---|---|---|
@@ -151,8 +153,8 @@ The current state of an account is its newest row. Append-only.
 ### transactions
 
 A transaction is an intention: an order (BUY/SELL) or a transfer (DEPOSIT/WITHDRAW)
-([ADR 0001](docs/adr/0001-orders-are-transactions-fills-are-matches.md),
-[ADR 0002](docs/adr/0002-nullable-asset-for-transfers.md)). Once written only its state can
+([ADR 0001](adr/0001-orders-are-transactions-fills-are-matches.md),
+[ADR 0002](adr/0002-nullable-asset-for-transfers.md)). Once written only its state can
 change, along the allowed transitions.
 
 | Column | Type | Constraints |
@@ -171,7 +173,7 @@ Table CHECKs:
 - `ck_transactions_asset_by_type`: `(transaction_type IN ('BUY','SELL')) = (asset_id IS NOT NULL)`
 - `ck_transactions_columns_by_type`: orders have `number_of_assets` and `limit_price` and no
   `amount`; transfers have `amount` only. So every order is a limit order
-  ([ADR 0015](docs/adr/0015-deferred-market-orders-and-trading-hours.md)).
+  ([ADR 0015](adr/0015-deferred-market-orders-and-trading-hours.md)).
 
 ### transaction_matches
 
@@ -197,7 +199,7 @@ Table CHECK `ck_matches_two_sides`: `buy_transaction_id <> sell_transaction_id`.
 | time_unit_id | INTEGER | NOT NULL, FK → time_units |
 
 `UNIQUE (time_unit_id, unit_count)`. Seeded: 1 MINUTE, 5 MINUTE, 1 HOUR, 1 DAY, 1 WEEK,
-1 MONTH, 3 MONTH ([ADR 0009](docs/adr/0009-candle-intervals-and-weak-candles.md)).
+1 MONTH, 3 MONTH ([ADR 0009](adr/0009-candle-intervals-and-weak-candles.md)).
 
 ### candles
 
@@ -220,7 +222,7 @@ Table CHECK `ck_candles_ohlc`: `low_price <= LEAST(open_price, close_price)` and
 ### change_requests
 
 Writes that a staff user wants to make, waiting for an admin (see
-[Access control](#access-control) and [ADR 0018](docs/adr/0018-staff-change-requests.md)).
+[Access control](#access-control) and [ADR 0018](adr/0018-staff-change-requests.md)).
 Defined in `06_access_control.sql`. It is an administrative approval queue and audit trail,
 not part of the trading domain: it names its target table in a text column instead of a
 foreign key and has no relationships. It is **not on the Chen diagram**; on the logical
@@ -246,7 +248,7 @@ Table CHECKs: INSERT has `new_values` and no `row_key`; UPDATE has both; DELETE 
 
 ### Foreign keys
 
-Every FK is `ON DELETE RESTRICT` ([ADR 0008](docs/adr/0008-on-delete-restrict.md)):
+Every FK is `ON DELETE RESTRICT` ([ADR 0008](adr/0008-on-delete-restrict.md)):
 nothing is deleted; accounts are closed through their history.
 
 ## Indexes
@@ -345,9 +347,9 @@ pass a variable for it, e.g. `CALL deposit(acc, 100, NULL, v)`).
 | `approve_change(request_id, note)` | admin | Runs the requested change with the admin's rights; triggers still apply |
 | `reject_change(request_id, note)` | admin | Marks a pending request rejected |
 
-Concurrency ([ADR 0011](docs/adr/0011-concurrency-select-for-update.md)): the row lock makes
+Concurrency ([ADR 0011](adr/0011-concurrency-select-for-update.md)): the row lock makes
 a second call for the same account wait; its balance check then sees the first order.
-`test-db.sh` proves it with two simultaneous sessions.
+`scripts/test-db.sh` proves it with two simultaneous sessions.
 
 `approve_change` details: column names are quoted (`%I`); values are passed as JSON and
 converted by `jsonb_populate_record`, so a request cannot inject SQL. UPDATE/DELETE must hit
@@ -378,22 +380,22 @@ CALL approve_change(4, 'Checked');
 | `app_admin` | no | — | Group: full rights, approves change requests |
 | `app_service` | no | — | Group: **the application role**; writes money and state through procedures only |
 | `app_staff` | no | — | Group: employees; read only, writes need approval |
-| `app_compliance` | no | — | Group: compliance officers; read, set verification states, freeze / unfreeze ([ADR 0019](docs/adr/0019-compliance-role.md)) |
-| `app_report` | no | — | Group: reporting; `SELECT` on schema `dw` only, no USAGE on `public` ([ADR 0021](docs/adr/0021-warehouse-schema-in-same-database.md)) |
+| `app_compliance` | no | — | Group: compliance officers; read, set verification states, freeze / unfreeze ([ADR 0019](adr/0019-compliance-role.md)) |
+| `app_report` | no | — | Group: reporting; `SELECT` on schema `dw` only, no USAGE on `public` ([ADR 0021](adr/0021-warehouse-schema-in-same-database.md)) |
 | `$POSTGRES_USER` (default `trading212`) | yes | `app_admin` | The admin (also the database superuser; owns the SECURITY DEFINER procedures) |
 | `t212_service` | yes | `app_service` | Service login, password `T212_SERVICE_PASSWORD` |
 | `t212_staff` | yes | `app_staff` | Staff login, password `T212_STAFF_PASSWORD`; can also read `dw` |
 | `t212_compliance` | yes | `app_compliance` | Compliance login, password `T212_COMPLIANCE_PASSWORD` |
 | `t212_report` | yes | `app_report` | Power BI login, password `T212_REPORT_PASSWORD`; sees only the warehouse |
 
-Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
+Roles belong to the whole PostgreSQL server, so they survive `./scripts/reset-db.sh`.
 
 ### Permissions
 
 | | admin | service | staff | compliance |
 |---|---|---|---|---|
 | SELECT on all tables, EXECUTE functions | yes | yes | yes | yes |
-| INSERT / UPDATE / DELETE `accounts`, `account_state_history`, `transactions`, `transaction_matches` | yes | **no** — procedures only ([ADR 0012](docs/adr/0012-write-lockdown-security-definer.md)) | no | no |
+| INSERT / UPDATE / DELETE `accounts`, `account_state_history`, `transactions`, `transaction_matches` | yes | **no** — procedures only ([ADR 0012](adr/0012-write-lockdown-security-definer.md)) | no | no |
 | INSERT `users` | yes | **no** — `register_user` only | no | no |
 | UPDATE `users` | yes | personal columns only (not `is_market_maker`, `user_id`, `registered_at`) | no | the two verification columns only |
 | DELETE `users` | yes (FKs restrict) | no | no | no |
@@ -415,30 +417,30 @@ Roles belong to the whole PostgreSQL server, so they survive `./reset-db.sh`.
 
 ## Design decisions
 
-The main decisions have their own ADR in [`docs/adr/`](docs/adr/README.md):
+The main decisions have their own ADR in [`docs/adr/`](adr/README.md):
 
 | ADR | Decision |
 |---|---|
-| [0001](docs/adr/0001-orders-are-transactions-fills-are-matches.md) | Orders folded into transactions; fills in `transaction_matches` |
-| [0002](docs/adr/0002-nullable-asset-for-transfers.md) | Nullable asset for transfers; type decides direction; positive amounts |
-| [0003](docs/adr/0003-account-state-from-history.md) | Account state derived from history |
-| [0004](docs/adr/0004-balance-computed-not-stored.md) | Balance computed by functions, not stored |
-| [0005](docs/adr/0005-text-code-transaction-types.md) | Text-code PK for `transaction_types`; other lookups by unique name |
-| [0006](docs/adr/0006-one-active-account-per-type-closed-is-final.md) | One open account per type; CLOSED is final |
-| [0007](docs/adr/0007-clock-timestamp-for-history.md) | `clock_timestamp()` for timestamps |
-| [0008](docs/adr/0008-on-delete-restrict.md) | `ON DELETE RESTRICT`; deactivate, never delete |
-| [0009](docs/adr/0009-candle-intervals-and-weak-candles.md) | Candle intervals as a lookup; candle is a weak entity |
-| [0010](docs/adr/0010-order-state-owned-by-database.md) | Order state maintained by trigger |
-| [0011](docs/adr/0011-concurrency-select-for-update.md) | Concurrency: `SELECT ... FOR UPDATE` |
-| [0012](docs/adr/0012-write-lockdown-security-definer.md) | Write lock-down: role + SECURITY DEFINER procedures |
-| [0013](docs/adr/0013-shared-verification-lookup.md) | Shared verification-state lookup |
-| [0014](docs/adr/0014-no-self-trading.md) | Self-trading is rejected |
-| [0015](docs/adr/0015-deferred-market-orders-and-trading-hours.md) | Market orders and trading hours deferred |
-| [0016](docs/adr/0016-market-maker.md) | Market maker as counterparty of last resort |
-| [0017](docs/adr/0017-transfer-states.md) | Deposits and withdrawals settle at once as FILLED |
-| [0018](docs/adr/0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
-| [0019](docs/adr/0019-compliance-role.md) | Compliance officer role |
-| [0020](docs/adr/0020-register-user-procedure.md) | Users are created through `register_user` (email or phone required) |
+| [0001](adr/0001-orders-are-transactions-fills-are-matches.md) | Orders folded into transactions; fills in `transaction_matches` |
+| [0002](adr/0002-nullable-asset-for-transfers.md) | Nullable asset for transfers; type decides direction; positive amounts |
+| [0003](adr/0003-account-state-from-history.md) | Account state derived from history |
+| [0004](adr/0004-balance-computed-not-stored.md) | Balance computed by functions, not stored |
+| [0005](adr/0005-text-code-transaction-types.md) | Text-code PK for `transaction_types`; other lookups by unique name |
+| [0006](adr/0006-one-active-account-per-type-closed-is-final.md) | One open account per type; CLOSED is final |
+| [0007](adr/0007-clock-timestamp-for-history.md) | `clock_timestamp()` for timestamps |
+| [0008](adr/0008-on-delete-restrict.md) | `ON DELETE RESTRICT`; deactivate, never delete |
+| [0009](adr/0009-candle-intervals-and-weak-candles.md) | Candle intervals as a lookup; candle is a weak entity |
+| [0010](adr/0010-order-state-owned-by-database.md) | Order state maintained by trigger |
+| [0011](adr/0011-concurrency-select-for-update.md) | Concurrency: `SELECT ... FOR UPDATE` |
+| [0012](adr/0012-write-lockdown-security-definer.md) | Write lock-down: role + SECURITY DEFINER procedures |
+| [0013](adr/0013-shared-verification-lookup.md) | Shared verification-state lookup |
+| [0014](adr/0014-no-self-trading.md) | Self-trading is rejected |
+| [0015](adr/0015-deferred-market-orders-and-trading-hours.md) | Market orders and trading hours deferred |
+| [0016](adr/0016-market-maker.md) | Market maker as counterparty of last resort |
+| [0017](adr/0017-transfer-states.md) | Deposits and withdrawals settle at once as FILLED |
+| [0018](adr/0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
+| [0019](adr/0019-compliance-role.md) | Compliance officer role |
+| [0020](adr/0020-register-user-procedure.md) | Users are created through `register_user` (email or phone required) |
 
 Smaller decisions:
 
@@ -454,9 +456,9 @@ Smaller decisions:
 
 ## Tests
 
-`./test-db.sh` sends each `db/tests/0*.sql` file as `lib/begin.sql` + `lib/fixture.sql` +
+`./scripts/test-db.sh` sends each `db/tests/0*.sql` file as `lib/begin.sql` + `lib/fixture.sql` +
 file + `lib/end.sql`. Each file runs in one transaction that is rolled back, prints
-PASS/FAIL per test, and the script exits non-zero if anything fails. `./test-db.sh 03` runs
+PASS/FAIL per test, and the script exits non-zero if anything fails. `./scripts/test-db.sh 03` runs
 one file.
 
 | File | Tests | What is checked |
@@ -468,7 +470,7 @@ one file.
 | `05_procedures.sql` | 51 | Every procedure: success and failure (incl. `register_user`: email only, phone only, both, neither, blanks, duplicates); SECURITY DEFINER + search_path; all FKs RESTRICT and indexed |
 | `06_access_control.sql` | 60 | Service lock-down (no direct writes incl. users, procedures work, column grants), compliance rights, staff read-only, approval flow |
 | `07_data_warehouse.sql` | 55 | Warehouse against the OLTP tables: counts, sums, daily balances = `get_balance`, unknown and role-playing members, candles vs trades, `dim_date` / `dim_time`, UTC keys, idempotent refresh, access |
-| concurrency (in `test-db.sh`) | 1 | Two sessions buy 800 on an account with 1000 at once: exactly one succeeds |
+| concurrency (in `scripts/test-db.sh`) | 1 | Two sessions buy 800 on an account with 1000 at once: exactly one succeeds |
 
 Role tests use `SET SESSION AUTHORIZATION`, so permissions are tested for real.
 

@@ -4,9 +4,9 @@
 # sample data -> data warehouse (filled by its first refresh). ALL DATA IS LOST.
 # Roles (users) are server-wide and survive; 06_access_control.sql and 08_dw_schema.sql reuse them.
 #
-# Usage (from the host):  ./reset-db.sh
+# Usage (from the host):  ./scripts/reset-db.sh
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # run from course-work/Implementations
 
 CONTAINER=trading212-db
 

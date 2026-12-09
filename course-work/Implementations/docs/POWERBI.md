@@ -17,7 +17,7 @@ first *Refresh* after cloning loads the data again.
 ## Opening and refreshing
 
 1. Start the database (`docker-compose up -d` in `course-work/Implementations/`); the
-   warehouse is filled by the build (`./reset-db.sh` or a fresh container).
+   warehouse is filled by the build (`./scripts/reset-db.sh` or a fresh container).
 2. In Windows PowerShell: `Test-NetConnection localhost -Port 5432` → `TcpTestSucceeded : True`.
 3. Open `powerbi/trading212_powerbi_report.pbip` in Power BI Desktop (a recent version: the
    project uses the PBIR report format). From the repository inside WSL the path is
