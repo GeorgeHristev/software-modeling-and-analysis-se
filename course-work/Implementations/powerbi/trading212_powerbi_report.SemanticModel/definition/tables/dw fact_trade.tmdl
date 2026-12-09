@@ -1,0 +1,125 @@
+table 'dw fact_trade'
+	lineageTag: d54523fe-71a2-48dc-8586-c7370000b558
+
+	column match_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e9764a59-c68f-427d-93eb-4faa9f950f3b
+		summarizeBy: sum
+		sourceColumn: match_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 891e49ce-9f8a-421e-a939-146ac1dac3fa
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bcdae8c0-b53e-4085-9888-dddddff785cc
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6135b8f8-d364-4180-9d0e-f460be2c06bf
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buyer_account_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a1d54b9-39f5-446c-b3ba-8f11f1348a21
+		summarizeBy: none
+		sourceColumn: buyer_account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_account_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c2e9eb70-d4ec-489a-8b5f-81172b7a77c5
+		summarizeBy: none
+		sourceColumn: seller_account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buy_transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c35cd609-6c75-4df5-8bbc-0416f7a5e9cb
+		summarizeBy: sum
+		sourceColumn: buy_transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sell_transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c9cf7a2-234b-4197-ad9a-2666effafbfb
+		summarizeBy: sum
+		sourceColumn: sell_transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: double
+		lineageTag: 69362ad5-2c1b-4f03-97d0-20538f0e4fc0
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price
+		dataType: double
+		lineageTag: 17ba5b07-1915-44da-bb28-007bf20a45c8
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column trade_value
+		dataType: double
+		lineageTag: 503a1616-23ee-45f1-9f3f-ea7148688dc5
+		summarizeBy: sum
+		sourceColumn: trade_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seconds_to_fill
+		dataType: int64
+		formatString: 0
+		lineageTag: e67064ab-a807-4ea5-afbb-f2fe93e934b9
+		summarizeBy: sum
+		sourceColumn: seconds_to_fill
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw fact_trade' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_fact_trade = Source{[Schema="dw",Item="fact_trade"]}[Data]
+				in
+				    dw_fact_trade
+
+	annotation PBI_ResultType = Table
+

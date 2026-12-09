@@ -1,0 +1,40 @@
+table 'dw dim_transaction_state'
+	lineageTag: d73a9599-2274-4ce5-8407-60270b54f0e4
+
+	column transaction_state_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bc86c4e-0c1f-425e-9f2c-5d63cddc8ced
+		summarizeBy: none
+		sourceColumn: transaction_state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_name
+		dataType: string
+		lineageTag: 561f1379-a92a-4522-9282-c063cebae70a
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_final
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 98760c33-f7a3-44f5-a075-179c745093f0
+		summarizeBy: none
+		sourceColumn: is_final
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_transaction_state' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_dim_transaction_state = Source{[Schema="dw",Item="dim_transaction_state"]}[Data]
+				in
+				    dw_dim_transaction_state
+
+	annotation PBI_ResultType = Table
+

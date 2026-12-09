@@ -1,0 +1,103 @@
+relationship 7ab47b80-7ef1-4036-9e85-b6e65b6ce640
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dw dim_account'.opened_date
+	toColumn: LocalDateTable_b2a95d0b-71c5-4f2d-91ac-f0c4812687ef.Date
+
+relationship f69ab239-8811-4a7f-a09f-e62db2b31abb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dw dim_date'.full_date
+	toColumn: LocalDateTable_b50571dc-fcad-441d-af8d-69cb5419ff5c.Date
+
+relationship c3ed9dca-152b-42d0-8b2c-8d43989b0f0e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dw fact_account_state_change'.changed_at
+	toColumn: LocalDateTable_9520c468-abc0-4f52-b3df-f8d1f2d28fc5.Date
+
+relationship AutoDetected_bee63b8a-19a9-4b8e-81a8-c7e94f17d16b
+	fromColumn: 'dw fact_account_state_change'.previous_state_key
+	toColumn: 'dw v_previous_account_state'.previous_state_key
+
+relationship AutoDetected_2923c4f5-ba18-43c9-9e6b-983139c81605
+	fromColumn: 'dw fact_trade'.buyer_account_key
+	toColumn: 'dw v_buyer_account'.buyer_account_key
+
+relationship AutoDetected_3ecb8f23-fea2-48c0-b896-aaf331b8079d
+	fromColumn: 'dw fact_trade'.seller_account_key
+	toColumn: 'dw v_seller_account'.seller_account_key
+
+relationship AutoDetected_0c263c96-581f-40d9-bd77-c5483c3c2bf6
+	fromColumn: 'dw fact_account_state_change'.account_key
+	toColumn: 'dw dim_account'.account_key
+
+relationship AutoDetected_d489a8ae-8749-4928-a62e-867b5e3097e4
+	fromColumn: 'dw fact_daily_balance'.account_key
+	toColumn: 'dw dim_account'.account_key
+
+relationship AutoDetected_5aa192f6-32bb-4346-9ec6-5a84d47a9123
+	fromColumn: 'dw fact_transaction'.account_key
+	toColumn: 'dw dim_account'.account_key
+
+relationship AutoDetected_f72858a4-1852-4c15-9d76-a1ecf9f9ba56
+	fromColumn: 'dw fact_candle'.asset_key
+	toColumn: 'dw dim_asset'.asset_key
+
+relationship AutoDetected_044227db-25d2-40b9-aca1-dfe051b6dc1d
+	fromColumn: 'dw fact_transaction'.asset_key
+	toColumn: 'dw dim_asset'.asset_key
+
+relationship AutoDetected_70ce82fa-4979-476b-abf5-211476ea9d11
+	fromColumn: 'dw fact_trade'.asset_key
+	toColumn: 'dw dim_asset'.asset_key
+
+relationship AutoDetected_75ee37db-3762-4478-b750-56dbc07dcb29
+	fromColumn: 'dw fact_account_state_change'.account_state_key
+	toColumn: 'dw dim_account_state'.account_state_key
+
+relationship AutoDetected_14a8efb4-8d11-4139-812d-78bdd4a55a40
+	fromColumn: 'dw fact_candle'.interval_key
+	toColumn: 'dw dim_candle_interval'.interval_key
+
+relationship AutoDetected_57dae270-bb7c-42c2-a7e7-0553ee4a5bb7
+	fromColumn: 'dw fact_account_state_change'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship AutoDetected_201465e0-db6f-41be-8ab0-6763063d38c0
+	fromColumn: 'dw fact_candle'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship AutoDetected_914a6f11-69c1-47c0-8add-f6564d223b21
+	fromColumn: 'dw fact_daily_balance'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship AutoDetected_bde3035e-1e6b-43f3-a18a-e82c54818b39
+	fromColumn: 'dw fact_transaction'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship AutoDetected_5d9507da-c23c-45ab-baad-b2c53257bb2f
+	fromColumn: 'dw fact_trade'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship AutoDetected_697f89f1-a875-4fe6-8e6e-86d56777a981
+	fromColumn: 'dw fact_account_state_change'.time_key
+	toColumn: 'dw dim_time'.time_key
+
+relationship AutoDetected_f61f9546-1a56-4c3c-8d50-01cc2b5e9b48
+	fromColumn: 'dw fact_candle'.time_key
+	toColumn: 'dw dim_time'.time_key
+
+relationship AutoDetected_42d516e1-b9a8-4f0a-918b-8914b18471d3
+	fromColumn: 'dw fact_transaction'.time_key
+	toColumn: 'dw dim_time'.time_key
+
+relationship AutoDetected_37a6174b-a4a3-4d1f-8b29-5cd9b1cf7906
+	fromColumn: 'dw fact_trade'.time_key
+	toColumn: 'dw dim_time'.time_key
+
+relationship AutoDetected_54a38ed1-4fd1-479f-9d9f-1f5a1835c719
+	fromColumn: 'dw fact_transaction'.transaction_state_key
+	toColumn: 'dw dim_transaction_state'.transaction_state_key
+
+relationship AutoDetected_b37ee13e-6420-4b08-8756-e688ff19afc2
+	fromColumn: 'dw fact_transaction'.transaction_type_key
+	toColumn: 'dw dim_transaction_type'.transaction_type_key
+

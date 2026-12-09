@@ -1,0 +1,230 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1233.2706893062898,
+            "y": 811.26663862990245
+          },
+          "nodeIndex": "dw dim_account",
+          "nodeLineageTag": "3579813a-ab1c-461e-9615-78076d300e06",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1455.2874551448572,
+            "y": 484.1400004104778
+          },
+          "nodeIndex": "dw dim_account_state",
+          "nodeLineageTag": "7aff37b9-e262-4b9f-b097-828f048cdeec",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 538.84692854027435,
+            "y": 932.94987153741158
+          },
+          "nodeIndex": "dw dim_asset",
+          "nodeLineageTag": "50e2799c-99b6-4f47-9295-6e5d11f2fedf",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 791.18355083424569
+          },
+          "nodeIndex": "dw dim_candle_interval",
+          "nodeLineageTag": "1765ac16-11de-4f58-9483-8ac56336447d",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 828.7365335719719,
+            "y": 718.02358739125737
+          },
+          "nodeIndex": "dw dim_date",
+          "nodeLineageTag": "159e99f0-0ba6-4b9f-b379-a02d88d11401",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 642.83599554259035,
+            "y": 486.1509232464341
+          },
+          "nodeIndex": "dw dim_time",
+          "nodeLineageTag": "8d6002a0-3309-4b26-8486-bcc1b10e7c3c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1325.1256860403278,
+            "y": 1603.9069896154379
+          },
+          "nodeIndex": "dw dim_transaction_state",
+          "nodeLineageTag": "d73a9599-2274-4ce5-8407-60270b54f0e4",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1035.1840353536675,
+            "y": 1645.2622786548736
+          },
+          "nodeIndex": "dw dim_transaction_type",
+          "nodeLineageTag": "21b4aa21-219f-441c-ae70-e7d40ee03b95",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1118.696814245438,
+            "y": 486.23054889122068
+          },
+          "nodeIndex": "dw fact_account_state_change",
+          "nodeLineageTag": "ad5f6976-0be1-4b4b-866f-f472b7927dd5",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.98111793358339,
+            "y": 577.35146238240714
+          },
+          "nodeIndex": "dw fact_candle",
+          "nodeLineageTag": "4b3908cd-8665-431a-b566-bb4c491ca3fb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1231.8551943512211,
+            "y": 1301.2751739981391
+          },
+          "nodeIndex": "dw fact_daily_balance",
+          "nodeLineageTag": "7f61127e-979d-4b00-a416-1ebe6a5deddf",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 353.57726319132826,
+            "y": 205.02270983681842
+          },
+          "nodeIndex": "dw fact_trade",
+          "nodeLineageTag": "d54523fe-71a2-48dc-8586-c7370000b558",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 943.89737537782969,
+            "y": 1105.6808782794897
+          },
+          "nodeIndex": "dw fact_transaction",
+          "nodeLineageTag": "0139b4e3-1e4e-4d1e-a2a2-faa74e467de1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 364.43053081330231,
+            "y": -50
+          },
+          "nodeIndex": "dw v_buyer_account",
+          "nodeLineageTag": "08184faf-0b4e-4e45-973d-afb01cb302e8",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1224.893756589131,
+            "y": 302.92873139491167
+          },
+          "nodeIndex": "dw v_previous_account_state",
+          "nodeLineageTag": "a37112f8-9ec8-41a0-bb28-43fab0712d4d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 64.160657482500255,
+            "y": 311.63209529612982
+          },
+          "nodeIndex": "dw v_seller_account",
+          "nodeLineageTag": "058aedf0-45f6-4c62-a3e7-20940b55f08b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,29 @@
+table 'dw dim_account_state'
+	lineageTag: 7aff37b9-e262-4b9f-b097-828f048cdeec
+
+	column account_state_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c73b3f5-1669-420c-8a71-e29401411314
+		summarizeBy: none
+		sourceColumn: account_state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_name
+		dataType: string
+		lineageTag: 4f416163-cb2e-4ded-83d1-50fe83f55fd5
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_account_state' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_dim_account_state = Source{[Schema="dw",Item="dim_account_state"]}[Data]
+				in
+				    dw_dim_account_state
+

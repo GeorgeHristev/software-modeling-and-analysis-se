@@ -1,0 +1,54 @@
+table 'dw v_seller_account'
+	lineageTag: 058aedf0-45f6-4c62-a3e7-20940b55f08b
+
+	column seller_account_key
+		dataType: int64
+		formatString: 0
+		lineageTag: dfe523d8-339b-44ec-a190-d232d413e1d6
+		summarizeBy: none
+		sourceColumn: seller_account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_account
+		dataType: string
+		lineageTag: d4da4768-0c71-4a4d-94b3-076d6592c3f2
+		summarizeBy: none
+		sourceColumn: seller_account
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_account_type
+		dataType: string
+		lineageTag: 1dd9ddb2-25d5-486b-9b09-f920e1b62dc5
+		summarizeBy: none
+		sourceColumn: seller_account_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_city
+		dataType: string
+		lineageTag: e7deb8bf-697d-4e7f-99f4-32327e42dbe5
+		summarizeBy: none
+		sourceColumn: seller_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_is_market_maker
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 170ce472-7e7b-4115-9df1-4027f8a60d37
+		summarizeBy: none
+		sourceColumn: seller_is_market_maker
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw v_seller_account' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_v_seller_account = Source{[Schema="dw",Item="v_seller_account"]}[Data]
+				in
+				    dw_v_seller_account
+

@@ -1,0 +1,46 @@
+table 'dw dim_asset'
+	lineageTag: 50e2799c-99b6-4f47-9295-6e5d11f2fedf
+
+	column asset_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 08c8ea3e-fb73-4def-a94a-82a80eae401f
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 150a607c-52a4-4c30-92d5-a7d08822ed9c
+		summarizeBy: sum
+		sourceColumn: asset_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_name
+		dataType: string
+		lineageTag: a13c53f2-4b36-4cd2-86f7-38dbf8a80c7c
+		summarizeBy: none
+		sourceColumn: asset_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_type
+		dataType: string
+		lineageTag: 0fbd54e0-7c84-4e5b-8d1e-83976bea2b6f
+		summarizeBy: none
+		sourceColumn: asset_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_asset' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_dim_asset = Source{[Schema="dw",Item="dim_asset"]}[Data]
+				in
+				    dw_dim_asset
+

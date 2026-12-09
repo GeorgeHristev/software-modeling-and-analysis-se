@@ -1,0 +1,96 @@
+table 'dw dim_account'
+	lineageTag: 3579813a-ab1c-461e-9615-78076d300e06
+
+	column account_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 99be1afc-afc4-4baa-af65-9617fc834c6f
+		summarizeBy: none
+		sourceColumn: account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b0c5fa4e-3cea-4006-8804-1bf0db8fce40
+		summarizeBy: sum
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_type
+		dataType: string
+		lineageTag: 0e17d605-9657-4360-9ae8-74d63a5a26ac
+		summarizeBy: none
+		sourceColumn: account_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: 54713ec9-3111-4708-8c7a-e70f6dde1e84
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4ec8080f-9c5f-4645-bc7b-79c2da428c7f
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		variation Variation
+			isDefault
+			relationship: 7ab47b80-7ef1-4036-9e85-b6e65b6ce640
+			defaultHierarchy: LocalDateTable_b2a95d0b-71c5-4f2d-91ac-f0c4812687ef.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column user_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 50097000-4748-40aa-923d-ab8a6af5d04e
+		summarizeBy: sum
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_city
+		dataType: string
+		lineageTag: 6f8724c2-3a1c-46f8-951b-0f84767a9497
+		summarizeBy: none
+		sourceColumn: user_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_verification
+		dataType: string
+		lineageTag: 24551274-b864-4085-8a10-c4a63ff00129
+		summarizeBy: none
+		sourceColumn: user_verification
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_market_maker
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 14ea3b7c-9ab8-43bc-b7c7-79fe98948f4e
+		summarizeBy: none
+		sourceColumn: is_market_maker
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dw dim_account' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_dim_account = Source{[Schema="dw",Item="dim_account"]}[Data]
+				in
+				    dw_dim_account
+

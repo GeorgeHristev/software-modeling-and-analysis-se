@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "trading212_powerbi_report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "659865ae-e7d9-44e8-bbca-63f6d2047b0d"
+  }
+}
