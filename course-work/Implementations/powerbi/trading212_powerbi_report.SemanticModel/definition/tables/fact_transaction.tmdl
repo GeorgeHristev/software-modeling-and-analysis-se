@@ -106,8 +106,8 @@ table fact_transaction
 
 	column limit_price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: 67018437-1ba4-4f4a-9031-69295350e5ae
 		summarizeBy: sum
 		sourceColumn: limit_price

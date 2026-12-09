@@ -44,10 +44,10 @@ table dim_date
 
 	column month_name
 		dataType: string
-		sortByColumn: month
 		lineageTag: 87c87ab8-5841-4829-a5b4-732360e14248
 		summarizeBy: none
 		sourceColumn: month_name
+		sortByColumn: month
 
 		annotation SummarizationSetBy = Automatic
 
@@ -103,7 +103,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
-	hierarchy 'Year-Month'
+	hierarchy Year-Month
 		lineageTag: d6c6764e-87c5-552e-896b-09fb5c8222db
 
 		level year

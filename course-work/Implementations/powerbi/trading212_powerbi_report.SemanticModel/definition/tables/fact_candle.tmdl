@@ -53,8 +53,8 @@ table fact_candle
 
 	column open_price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: 8ce84afd-9707-4a9e-b917-5620167b2f16
 		summarizeBy: sum
 		sourceColumn: open_price
@@ -63,8 +63,8 @@ table fact_candle
 
 	column high_price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: bc638d39-a00c-498e-9a38-5d98bfa49859
 		summarizeBy: sum
 		sourceColumn: high_price
@@ -73,8 +73,8 @@ table fact_candle
 
 	column low_price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: f512381c-78d4-4ca5-b1e8-627bb8aea147
 		summarizeBy: sum
 		sourceColumn: low_price
@@ -83,8 +83,8 @@ table fact_candle
 
 	column close_price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: c0a55c8b-b488-449f-9e9b-eea2ef4e5799
 		summarizeBy: sum
 		sourceColumn: close_price

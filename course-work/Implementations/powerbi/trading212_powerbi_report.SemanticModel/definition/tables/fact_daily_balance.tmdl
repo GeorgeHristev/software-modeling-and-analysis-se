@@ -28,8 +28,8 @@ table fact_daily_balance
 
 	column cash_balance
 		dataType: double
-		formatString: #,0.00
 		isHidden
+		formatString: #,0.00
 		lineageTag: b725ffe3-8959-439b-8694-c03af9088d36
 		summarizeBy: sum
 		sourceColumn: cash_balance

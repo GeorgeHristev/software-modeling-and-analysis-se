@@ -28,8 +28,8 @@
               },
               "queryRef": "dim_date.full_date",
               "nativeQueryRef": "Date",
-              "displayName": "Date",
-              "active": true
+              "active": true,
+              "displayName": "Date"
             }
           ]
         },
@@ -68,8 +68,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "visualContainerObjects": {

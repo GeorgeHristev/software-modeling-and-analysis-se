@@ -28,27 +28,8 @@
               },
               "queryRef": "fact_account_state_change.reason",
               "nativeQueryRef": "Reason",
-              "displayName": "Reason",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_account_state_change"
-                    }
-                  },
-                  "Property": "Freezes & Closures"
-                }
-              },
-              "queryRef": "fact_account_state_change.Freezes & Closures",
-              "nativeQueryRef": "Freezes & closures",
-              "displayName": "Freezes & closures"
+              "active": true,
+              "displayName": "Reason"
             }
           ]
         },
@@ -70,6 +51,25 @@
               "displayName": "New state"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_account_state_change"
+                    }
+                  },
+                  "Property": "Freezes & Closures"
+                }
+              },
+              "queryRef": "fact_account_state_change.Freezes & Closures",
+              "nativeQueryRef": "Freezes & closures",
+              "displayName": "Freezes & closures"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -87,8 +87,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "visualContainerObjects": {

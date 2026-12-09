@@ -124,8 +124,8 @@ table fact_trade
 
 	column price
 		dataType: double
-		formatString: #,0.00##
 		isHidden
+		formatString: #,0.00##
 		lineageTag: 17ba5b07-1915-44da-bb28-007bf20a45c8
 		summarizeBy: sum
 		sourceColumn: price

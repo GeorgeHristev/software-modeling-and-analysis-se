@@ -87,3 +87,4 @@ relationship 24388c4c-ca23-54bd-a0d1-bd68cea5d153
 relationship ea7a1ae7-aa1d-5b80-9d8d-a893accb7877
 	fromColumn: fact_candle.interval_key
 	toColumn: dim_candle_interval.interval_key
+

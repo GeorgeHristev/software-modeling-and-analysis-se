@@ -1,0 +1,635 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Data Warehouse (UML)" id="dw">
+    <mxGraphModel dx="3142" dy="2896" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=22;fontStyle=1;align=left;" value="Trading Platform – Data Warehouse (fact constellation, UML)" vertex="1">
+          <mxGeometry height="34" width="900" x="50" y="-450" as="geometry" />
+        </mxCell>
+        <mxCell id="lg" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fillColor=#FFF9DB;strokeColor=#E9D58A;spacing=8;whiteSpace=wrap;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Orange box = «fact» · Blue box = «dimension»&lt;br&gt;PK primary key · FK foreign key · DD degenerate dimension&lt;br&gt;Every line: 1 dimension → 0..* fact rows&lt;br&gt;Line colour = which fact it belongs to:&lt;br&gt;&lt;font color=&quot;#2563EB&quot;&gt;■ fact_transaction&lt;/font&gt; &lt;font color=&quot;#D97706&quot;&gt;■ fact_trade&lt;/font&gt; &lt;font color=&quot;#059669&quot;&gt;■ fact_candle&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#7C3AED&quot;&gt;■ fact_account_state_change&lt;/font&gt; &lt;font color=&quot;#DC2626&quot;&gt;■ fact_daily_balance&lt;/font&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="40" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_type" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_transaction_type" vertex="1">
+          <mxGeometry height="130" width="280" x="790" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_type_0" parent="dim_transaction_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;transaction_type_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_type_1" parent="dim_transaction_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;type_code : VARCHAR(10)" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_type_2" parent="dim_transaction_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;type_name : VARCHAR(30)" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_type_3" parent="dim_transaction_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;direction : VARCHAR(3)" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_state" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_transaction_state" vertex="1">
+          <mxGeometry height="108" width="280" x="780" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_state_0" parent="dim_transaction_state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;transaction_state_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_state_1" parent="dim_transaction_state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;state_name : VARCHAR(30)" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_transaction_state_2" parent="dim_transaction_state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is_final : BOOLEAN" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_date" vertex="1">
+          <mxGeometry height="262" width="280" x="620" y="-380" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_0" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_1" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;full_date : DATE" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_2" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;day : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_3" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;month : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_4" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;month_name : VARCHAR(15)" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_5" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;quarter : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_6" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;year : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_7" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;week_of_year : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_8" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;day_of_week : VARCHAR(10)" vertex="1">
+          <mxGeometry height="22" width="280" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_date_9" parent="dim_date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is_weekend : BOOLEAN" vertex="1">
+          <mxGeometry height="22" width="280" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_time" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_time" vertex="1">
+          <mxGeometry height="130" width="280" x="1000" y="-380" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_time_0" parent="dim_time" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;time_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_time_1" parent="dim_time" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;hour : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_time_2" parent="dim_time" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;minute : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_time_3" parent="dim_time" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;part_of_day : VARCHAR(15)" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_candle_interval" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_candle_interval" vertex="1">
+          <mxGeometry height="130" width="280" x="1570" y="-380" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_candle_interval_0" parent="dim_candle_interval" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;interval_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_candle_interval_1" parent="dim_candle_interval" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;label : VARCHAR(20)" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_candle_interval_2" parent="dim_candle_interval" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;time_unit : VARCHAR(10)" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_candle_interval_3" parent="dim_candle_interval" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;unit_count : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#FFF0E5;strokeColor=#F0B48A;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«fact»&lt;/i&gt;&lt;br&gt;fact_transaction" vertex="1">
+          <mxGeometry height="328" width="280" x="770" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_0" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,DD&amp;nbsp;&amp;nbsp;transaction_id : BIGINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_1" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_2" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;time_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_3" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_4" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_5" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;transaction_type_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_6" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;transaction_state_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_7" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;requested_quantity : NUMERIC(18,6)" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_8" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;limit_price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_9" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;amount : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_10" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;filled_quantity : NUMERIC(18,6)" vertex="1">
+          <mxGeometry height="22" width="280" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_11" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;filled_value : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="284" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_transaction_12" parent="fact_transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;fill_count : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="306" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#FFF0E5;strokeColor=#F0B48A;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«fact»&lt;/i&gt;&lt;br&gt;fact_trade" vertex="1">
+          <mxGeometry height="306" width="280" x="1150" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_0" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,DD&amp;nbsp;&amp;nbsp;match_id : BIGINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_1" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_2" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;time_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_3" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_4" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;buyer_account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_5" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;seller_account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_6" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="DD&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;buy_transaction_id : BIGINT" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_7" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="DD&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;sell_transaction_id : BIGINT" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_8" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;quantity : NUMERIC(18,6)" vertex="1">
+          <mxGeometry height="22" width="280" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_9" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_10" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;trade_value : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_trade_11" parent="fact_trade" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;seconds_to_fill : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="284" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#FFF0E5;strokeColor=#F0B48A;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«fact»&lt;/i&gt;&lt;br&gt;fact_candle" vertex="1">
+          <mxGeometry height="262" width="280" x="1530" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_0" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;asset_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_1" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;interval_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_2" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_3" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;time_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_4" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;open_price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_5" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;high_price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_6" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;low_price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_7" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;close_price : NUMERIC(18,4)" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_8" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;volume : NUMERIC(18,6)" vertex="1">
+          <mxGeometry height="22" width="280" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_candle_9" parent="fact_candle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;trade_count : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_account" vertex="1">
+          <mxGeometry height="240" width="280" x="413" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_0" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_1" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;account_id : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_2" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;account_type : VARCHAR(20)" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_3" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;currency : CHAR(3)" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_4" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;opened_date : DATE" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_5" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;user_id : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_6" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;user_city : VARCHAR(50)" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_7" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;user_verification : VARCHAR(20)" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_8" parent="dim_account" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is_market_maker : BOOLEAN" vertex="1">
+          <mxGeometry height="22" width="280" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_asset" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_asset" vertex="1">
+          <mxGeometry height="130" width="280" x="1430" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_asset_0" parent="dim_asset" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_asset_1" parent="dim_asset" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_id : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_asset_2" parent="dim_asset" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_name : VARCHAR(100)" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_asset_3" parent="dim_asset" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;asset_type : VARCHAR(20)" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_state" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#EEF4FF;strokeColor=#9DB8F2;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«dimension»&lt;/i&gt;&lt;br&gt;dim_account_state" vertex="1">
+          <mxGeometry height="86" width="280" x="50" y="-380" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_state_0" parent="dim_account_state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;account_state_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_account_state_1" parent="dim_account_state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;state_name : VARCHAR(30)" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#FFF0E5;strokeColor=#F0B48A;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«fact»&lt;/i&gt;&lt;br&gt;fact_account_state_change" vertex="1">
+          <mxGeometry height="218" width="280" x="390" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_0" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_1" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;account_state_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_2" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;changed_at : TIMESTAMPTZ" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_3" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;previous_state_key : SMALLINT" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_4" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_5" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="FK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;time_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_6" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="DD&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;reason : TEXT" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_account_state_change_7" parent="fact_account_state_change" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;days_in_previous_state : NUMERIC(10,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fontSize=13;fillColor=#FFF0E5;strokeColor=#F0B48A;" value="&lt;i style=&quot;font-weight:normal&quot;&gt;«fact»&lt;/i&gt;&lt;br&gt;fact_daily_balance" vertex="1">
+          <mxGeometry height="196" width="280" x="10" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_0" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;date_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_1" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=4;" value="PK,FK&amp;nbsp;&amp;nbsp;account_key : INT" vertex="1">
+          <mxGeometry height="22" width="280" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_2" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;cash_balance : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_3" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;deposits : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_4" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;withdrawals : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_5" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;buy_value : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_daily_balance_6" parent="fact_daily_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontFamily=Courier New;fontStyle=0;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;sell_value : NUMERIC(18,2)" vertex="1">
+          <mxGeometry height="22" width="280" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=0.2;exitY=0;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_date" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e0s" connectable="0" parent="e0" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e0t" connectable="0" parent="e0" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=0.8;exitY=0;entryX=0.4;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_time" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1s" connectable="0" parent="e1" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1t" connectable="0" parent="e1" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=0.1;exitY=1;entryX=0.85;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_account" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2s" connectable="0" parent="e2" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2t" connectable="0" parent="e2" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=0.85;exitY=1;entryX=0.15;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_asset" value="0 = N/A">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3s" connectable="0" parent="e3" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3t" connectable="0" parent="e3" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_transaction_type" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4s" connectable="0" parent="e4" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4t" connectable="0" parent="e4" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="fact_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#2563EB;fontColor=#2563EB;fontSize=11;fontStyle=1;exitX=1;exitY=0.9;entryX=1;entryY=0.5;jumpStyle=arc;jumpSize=8;" target="dim_transaction_state" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5s" connectable="0" parent="e5" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5t" connectable="0" parent="e5" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="fact_trade" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#D97706;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.2;exitY=0;entryX=0.7;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_date" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6s" connectable="0" parent="e6" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6t" connectable="0" parent="e6" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="fact_trade" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#D97706;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.5;exitY=0;entryX=0.65;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_time" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7s" connectable="0" parent="e7" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7t" connectable="0" parent="e7" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="fact_trade" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#D97706;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.75;exitY=1;entryX=0.45;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_asset" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8s" connectable="0" parent="e8" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8t" connectable="0" parent="e8" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="fact_trade" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#D97706;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.15;exitY=1;entryX=1;entryY=0.2;jumpStyle=arc;jumpSize=8;" target="dim_account" value="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9s" connectable="0" parent="e9" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9t" connectable="0" parent="e9" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="fact_trade_11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#D97706;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;jumpStyle=arc;jumpSize=8;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="dim_account_1" value="seller">
+          <mxGeometry relative="1" x="0.0639" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="509" />
+              <mxPoint x="1280" y="1041" />
+              <mxPoint x="725" y="1041" />
+              <mxPoint x="725" y="1055" />
+            </Array>
+            <mxPoint x="1280" y="570" as="sourcePoint" />
+            <mxPoint x="725" y="1149" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10s" connectable="0" parent="e10" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.7795" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10t" connectable="0" parent="e10" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9003" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="fact_candle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#059669;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.3;exitY=1;entryX=0.8;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_asset" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11s" connectable="0" parent="e11" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11t" connectable="0" parent="e11" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="fact_candle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#059669;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.7;exitY=0;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_candle_interval" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12s" connectable="0" parent="e12" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12t" connectable="0" parent="e12" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="fact_candle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#059669;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.1;exitY=0;entryX=0.9;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_date" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13s" connectable="0" parent="e13" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13t" connectable="0" parent="e13" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="fact_candle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#059669;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.3;exitY=0;entryX=0.9;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_time" value="">
+          <mxGeometry relative="1" x="0.0012" as="geometry">
+            <Array as="points">
+              <mxPoint x="1614" y="-23.5" />
+              <mxPoint x="1380" y="-23.5" />
+              <mxPoint x="1380" y="-250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14s" connectable="0" parent="e14" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.8994" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14t" connectable="0" parent="e14" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="fact_account_state_change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#7C3AED;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.45;entryY=0;jumpStyle=arc;jumpSize=8;" target="dim_account" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15s" connectable="0" parent="e15" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15t" connectable="0" parent="e15" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="fact_account_state_change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#7C3AED;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=0.1;exitY=0;entryX=1;entryY=0.35;jumpStyle=arc;jumpSize=8;" target="dim_account_state" value="new state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16s" connectable="0" parent="e16" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16t" connectable="0" parent="e16" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="fact_account_state_change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#7C3AED;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=0.3;exitY=0;entryX=1;entryY=0.75;jumpStyle=arc;jumpSize=8;" target="dim_account_state" value="previous">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17s" connectable="0" parent="e17" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17t" connectable="0" parent="e17" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="fact_account_state_change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#7C3AED;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=0.6;exitY=0;entryX=0.3;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_date" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18s" connectable="0" parent="e18" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18t" connectable="0" parent="e18" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="fact_account_state_change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#7C3AED;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=0.85;exitY=0;entryX=0.15;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_time" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19s" connectable="0" parent="e19" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19t" connectable="0" parent="e19" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="fact_daily_balance" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=11;fontStyle=1;exitX=0.8;exitY=0;entryX=0.1;entryY=1;jumpStyle=arc;jumpSize=8;" target="dim_date" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20s" connectable="0" parent="e20" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20t" connectable="0" parent="e20" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="fact_daily_balance_6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=11;fontStyle=1;exitX=0.931;exitY=0.245;entryX=0.144;entryY=0.017;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="dim_account" value="">
+          <mxGeometry relative="1" x="0.0283" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="382.4" />
+              <mxPoint x="340" y="500.4" />
+              <mxPoint x="455" y="500.4" />
+              <mxPoint x="455" y="984.1" />
+            </Array>
+            <mxPoint x="290" y="379.9999999999999" as="sourcePoint" />
+            <mxPoint x="455" y="990.4" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21s" connectable="0" parent="e21" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.8578" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21t" connectable="0" parent="e21" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;fontSize=10;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.9144" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

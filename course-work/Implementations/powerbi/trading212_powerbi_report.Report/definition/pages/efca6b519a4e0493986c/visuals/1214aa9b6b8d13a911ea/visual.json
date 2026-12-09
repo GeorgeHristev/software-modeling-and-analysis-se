@@ -28,27 +28,8 @@
               },
               "queryRef": "dim_date.year_month",
               "nativeQueryRef": "Month",
-              "displayName": "Month",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_account_state_change"
-                    }
-                  },
-                  "Property": "Accounts Opened"
-                }
-              },
-              "queryRef": "fact_account_state_change.Accounts Opened",
-              "nativeQueryRef": "Accounts opened",
-              "displayName": "Accounts opened"
+              "active": true,
+              "displayName": "Month"
             }
           ]
         },
@@ -70,6 +51,25 @@
               "displayName": "Account type"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_account_state_change"
+                    }
+                  },
+                  "Property": "Accounts Opened"
+                }
+              },
+              "queryRef": "fact_account_state_change.Accounts Opened",
+              "nativeQueryRef": "Accounts opened",
+              "displayName": "Accounts opened"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -87,8 +87,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "visualContainerObjects": {

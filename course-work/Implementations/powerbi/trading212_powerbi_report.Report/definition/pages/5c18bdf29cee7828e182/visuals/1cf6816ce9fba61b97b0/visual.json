@@ -28,27 +28,8 @@
               },
               "queryRef": "dim_time.hour",
               "nativeQueryRef": "Hour (UTC)",
-              "displayName": "Hour (UTC)",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_trade"
-                    }
-                  },
-                  "Property": "Trades"
-                }
-              },
-              "queryRef": "fact_trade.Trades",
-              "nativeQueryRef": "Trades",
-              "displayName": "Trades"
+              "active": true,
+              "displayName": "Hour (UTC)"
             }
           ]
         },
@@ -70,6 +51,25 @@
               "displayName": "Part of day"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_trade"
+                    }
+                  },
+                  "Property": "Trades"
+                }
+              },
+              "queryRef": "fact_trade.Trades",
+              "nativeQueryRef": "Trades",
+              "displayName": "Trades"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -87,8 +87,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "visualContainerObjects": {

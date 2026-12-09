@@ -33,7 +33,7 @@
                     "value": "Customers only (the market maker's liquidity account is filtered out) · dates in UTC",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#605E5C"
+                      "color": "#605e5c"
                     }
                   }
                 ]

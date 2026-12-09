@@ -28,27 +28,8 @@
               },
               "queryRef": "dim_date.year_month",
               "nativeQueryRef": "Month",
-              "displayName": "Month",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_trade"
-                    }
-                  },
-                  "Property": "Trade Value"
-                }
-              },
-              "queryRef": "fact_trade.Trade Value",
-              "nativeQueryRef": "Trade value",
-              "displayName": "Trade value"
+              "active": true,
+              "displayName": "Month"
             }
           ]
         },
@@ -70,6 +51,25 @@
               "displayName": "Asset type"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_trade"
+                    }
+                  },
+                  "Property": "Trade Value"
+                }
+              },
+              "queryRef": "fact_trade.Trade Value",
+              "nativeQueryRef": "Trade value",
+              "displayName": "Trade value"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -87,8 +87,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "visualContainerObjects": {
