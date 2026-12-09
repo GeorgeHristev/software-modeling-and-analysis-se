@@ -5,14 +5,14 @@
 # Then runs a concurrency test (two psql sessions buying at once) in a throw-away
 # database built from db/init/01..06 (no sample data), which is dropped afterwards.
 #
-# Expects the sample data from db/init/07_sample_data.sql (run ./reset-db.sh first if
+# Expects the sample data from db/init/07_sample_data.sql (run ./scripts/reset-db.sh first if
 # the data was changed). Exits with a non-zero code if any test fails.
 #
-# Usage (from the host):  ./test-db.sh            all tests
-#                         ./test-db.sh 03         only files whose name starts with 03
-#                         SKIP_CONCURRENCY=1 ./test-db.sh
+# Usage (from the host):  ./scripts/test-db.sh            all tests
+#                         ./scripts/test-db.sh 03         only files whose name starts with 03
+#                         SKIP_CONCURRENCY=1 ./scripts/test-db.sh
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # run from course-work/Implementations
 
 CONTAINER=trading212-db
 FILTER=${1:-}

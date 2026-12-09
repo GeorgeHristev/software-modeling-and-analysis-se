@@ -1,0 +1,85 @@
+table fact_daily_balance
+	lineageTag: 7f61127e-979d-4b00-a416-1ebe6a5deddf
+
+	measure 'Cash Balance' = CALCULATE(SUM(fact_daily_balance[cash_balance]), LASTDATE(dim_date[full_date]))
+		formatString: #,0.00
+		displayFolder: Balances
+		lineageTag: 6fab5d3e-5ec8-5129-81da-68066c5f70da
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 274737bc-1537-4b74-889b-adca6f25ad38
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f21c480-07ec-4d23-9d02-c2cb94e0c02e
+		summarizeBy: none
+		sourceColumn: account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cash_balance
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: b725ffe3-8959-439b-8694-c03af9088d36
+		summarizeBy: sum
+		sourceColumn: cash_balance
+
+		annotation SummarizationSetBy = Automatic
+
+	column deposits
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4c297ed1-f74e-47ed-9259-9ffc9a9ed2b1
+		summarizeBy: sum
+		sourceColumn: deposits
+
+		annotation SummarizationSetBy = Automatic
+
+	column withdrawals
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 171e3705-cd62-48e8-bb83-de791aeb51a4
+		summarizeBy: sum
+		sourceColumn: withdrawals
+
+		annotation SummarizationSetBy = Automatic
+
+	column buy_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 144d33f5-7de6-4c17-9b2a-89cedd5deef5
+		summarizeBy: sum
+		sourceColumn: buy_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column sell_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bfac2819-6546-4b15-85bb-6aa5b5b58016
+		summarizeBy: sum
+		sourceColumn: sell_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_daily_balance = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_fact_daily_balance = Source{[Schema="dw",Item="fact_daily_balance"]}[Data]
+				in
+				    dw_fact_daily_balance
+
+	annotation PBI_ResultType = Table
+

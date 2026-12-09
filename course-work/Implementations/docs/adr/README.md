@@ -24,3 +24,9 @@ One file per decision: Context / Decision / Consequences / Alternatives consider
 | [0018](0018-staff-change-requests.md) | Staff changes go through an approval queue (`change_requests`) |
 | [0019](0019-compliance-role.md) | Compliance officer role |
 | [0020](0020-register-user-procedure.md) | Users are created through `register_user` (email or phone required) |
+| [0021](0021-warehouse-schema-in-same-database.md) | Data warehouse in its own schema `dw` of the same database; reporting login sees only `dw` |
+| [0022](0022-full-reload-scd1.md) | Full reload in one transaction, SCD type 1 |
+| [0023](0023-utc-time-zone.md) | All warehouse dates and times in UTC |
+| [0024](0024-unknown-members.md) | Unknown members (asset 0 'N/A', account state 0 'NONE') instead of NULL keys |
+| [0025](0025-account-dimension-with-user.md) | dim_account carries the user's attributes (star, not snowflake) |
+| [0026](0026-daily-balance-snapshot.md) | Daily balance periodic snapshot |

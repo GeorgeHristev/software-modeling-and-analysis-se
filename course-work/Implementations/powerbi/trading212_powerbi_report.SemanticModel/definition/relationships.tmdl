@@ -1,0 +1,90 @@
+relationship 834eaa14-f86c-50d9-a9ee-f1ace1ac6ff9
+	fromColumn: fact_trade.date_key
+	toColumn: dim_date.date_key
+
+relationship b321acad-a8f8-5bff-b862-9b0b09f7b167
+	fromColumn: fact_transaction.date_key
+	toColumn: dim_date.date_key
+
+relationship 11470020-d8ef-5a4a-8496-c61a32a9ea3e
+	fromColumn: fact_account_state_change.date_key
+	toColumn: dim_date.date_key
+
+relationship 91f0d9d4-1e41-5b7c-bf57-ff41f34a177d
+	fromColumn: fact_candle.date_key
+	toColumn: dim_date.date_key
+
+relationship 8430c452-a597-56ea-9d8d-9ce8c3f998aa
+	fromColumn: fact_daily_balance.date_key
+	toColumn: dim_date.date_key
+
+relationship 7885a15a-3253-5bc0-be2b-0a9a5db4da66
+	fromColumn: fact_trade.time_key
+	toColumn: dim_time.time_key
+
+relationship 7073b866-db80-5245-98cf-9de5a5737ee1
+	fromColumn: fact_transaction.time_key
+	toColumn: dim_time.time_key
+
+relationship cbcf524c-89c6-571a-9504-2d8d58f8ddea
+	fromColumn: fact_account_state_change.time_key
+	toColumn: dim_time.time_key
+
+relationship 063fbf6d-a113-5cec-81ed-315975106c02
+	fromColumn: fact_candle.time_key
+	toColumn: dim_time.time_key
+
+relationship 405538f6-9574-5f87-b170-6147a37b1d5f
+	fromColumn: fact_trade.asset_key
+	toColumn: dim_asset.asset_key
+
+relationship 0df0e4b8-a745-504b-9039-0c57378b4287
+	fromColumn: fact_transaction.asset_key
+	toColumn: dim_asset.asset_key
+
+relationship cd366ca8-18f0-5fbd-9564-1702ffc810f0
+	fromColumn: fact_candle.asset_key
+	toColumn: dim_asset.asset_key
+
+relationship 95e3f1c5-7946-5b4b-ab06-95b1095c0073
+	fromColumn: fact_transaction.account_key
+	toColumn: dim_account.account_key
+
+relationship f4597d28-489f-5fca-a0e7-b29d2d0f9ec3
+	fromColumn: fact_account_state_change.account_key
+	toColumn: dim_account.account_key
+
+relationship 55737f14-4197-561d-b3f9-9d3d3e677625
+	fromColumn: fact_daily_balance.account_key
+	toColumn: dim_account.account_key
+
+relationship a91372f7-ae14-5fac-b748-9b0fb0db324c
+	fromColumn: fact_trade.buyer_account_key
+	toColumn: dim_account.account_key
+
+relationship 8710c93e-2d18-520b-b4b6-c1203fd71616
+	isActive: false
+	fromColumn: fact_trade.seller_account_key
+	toColumn: dim_account.account_key
+
+relationship ae644aa5-cdfa-514a-849f-d65a067e8657
+	fromColumn: fact_transaction.transaction_type_key
+	toColumn: dim_transaction_type.transaction_type_key
+
+relationship e690e4df-787e-5ea0-bad6-bd378f7dd1ee
+	fromColumn: fact_transaction.transaction_state_key
+	toColumn: dim_transaction_state.transaction_state_key
+
+relationship 5be57ef5-f9fd-5017-a2f2-1623df4ffd92
+	fromColumn: fact_account_state_change.account_state_key
+	toColumn: dim_account_state.account_state_key
+
+relationship 24388c4c-ca23-54bd-a0d1-bd68cea5d153
+	isActive: false
+	fromColumn: fact_account_state_change.previous_state_key
+	toColumn: dim_account_state.account_state_key
+
+relationship ea7a1ae7-aa1d-5b80-9d8d-a893accb7877
+	fromColumn: fact_candle.interval_key
+	toColumn: dim_candle_interval.interval_key
+

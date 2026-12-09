@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "trading212_powerbi_report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "61876473-0a68-4f82-b54e-8eedde32df93"
+  }
+}

@@ -23,7 +23,7 @@ table CHECK `ck_users_contact` already refuses a row without either, but:
 - The seed registers its customers through the procedure.
 
 ## Consequences
-- Three layers (procedure, triggers, CHECK) plus permissions; documented in `SCHEMA.md` →
+- Three layers (procedure, triggers, CHECK) plus permissions; documented in `docs/SCHEMA.md` →
   Registering a user. Tested in `05_procedures.sql` and `06_access_control.sql`.
 - New users always start PENDING and can never be created as market makers by the app.
 

@@ -1,0 +1,50 @@
+table dim_time
+	lineageTag: 8d6002a0-3309-4b26-8486-bcc1b10e7c3c
+
+	column time_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cd2b492e-57ac-4bff-a13f-c6ffa8014572
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 19c7208a-ee8f-48da-b140-302c02b81528
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column minute
+		dataType: int64
+		formatString: 0
+		lineageTag: bf7a3fd8-e4c5-49e6-a136-a31aa0c4a98e
+		summarizeBy: none
+		sourceColumn: minute
+
+		annotation SummarizationSetBy = Automatic
+
+	column part_of_day
+		dataType: string
+		lineageTag: 0377982a-713a-4fca-b835-dccdd2d95b2f
+		summarizeBy: none
+		sourceColumn: part_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_time = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "trading212"),
+				    dw_dim_time = Source{[Schema="dw",Item="dim_time"]}[Data]
+				in
+				    dw_dim_time
+
+	annotation PBI_ResultType = Table
+
