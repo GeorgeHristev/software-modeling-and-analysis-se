@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d05984f0962950b2fa53",
+  "position": {
+    "x": 858,
+    "y": 64,
+    "z": 3,
+    "height": 96,
+    "width": 406,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_account_state_change"
+                    }
+                  },
+                  "Property": "Accounts Opened"
+                }
+              },
+              "queryRef": "fact_account_state_change.Accounts Opened",
+              "nativeQueryRef": "Accounts opened",
+              "displayName": "Accounts opened"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
